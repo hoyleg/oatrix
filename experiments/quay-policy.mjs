@@ -51,17 +51,47 @@ export function stock(s, who) {
 // Working capital must cover all admissions before collection. The buyer
 // can prepay at most 8. The bank can advance up to 8 per contract, with
 // one extra unit due only from the proceeds of a successful sale.
-export function optionsFor({s, owner, round, district, terms, owns, p}) {
+export function scheduleFor(make, mode, lookahead, returned) {
+  const overlap=mode==='overlap' ? 3*lookahead : 0;
+  if (!returned) return timetable(make,overlap);
+  // Recovered sets are already in inventory. Forge those first and
+  // overlap extraction only if the owner acquired the scheduling design.
+  const jobs=[];
+  let finish=0;
+  for (let n=0;n<make;n++) {
+    if (n>=returned) {
+      const start=finish-overlap;
+      for (const [offset,kind] of ['ore','ore','wood'].entries())
+        jobs.push({start:start+offset,duration:1,kind,n});
+      finish=start+3;
+    }
+    jobs.push({start:finish,duration:3,kind:'pump',n});
+    finish+=3;
+  }
+  return {jobs,finish};
+}
+
+export function optionsFor({s, owner, round, district, terms, owns, p, cycle=null}) {
   const plans = [], held = stock(s,owner);
+  const mill=cycle?.mills[owner];
+  if (mill?.closed) return plans;
   for (const d of district) for (let units=1; units<=d.request; units++) {
     const make = Math.max(0, units - held.length);
+    if (mill && make>mill.wear) continue;
+    // A spent pump supplies exactly one set of inputs. Only one supplier
+    // can win a town, so two accepted plans cannot buy the same pump.
+    const returns=cycle?.buyback ? stock(s,d.id)
+      .filter(asset=>!cycle.active[d.id].includes(asset) &&
+        (!cycle.eligible || cycle.eligible.includes(asset))).slice(0,make) : [];
     for (const mode of ['serial','overlap']) {
       if (mode === 'overlap' && (!p.design || (p.access!=='both' && p.access!==owner) || make < 3)) continue;
-      const timing = timetable(make, mode === 'serial' ? 0 : 3 * terms.program.lookahead);
+      if (mode==='overlap' && returns.length>=2) continue; // serial already fits three
+      const timing=scheduleFor(make,mode,terms.program.lookahead,returns.length);
       if (timing.finish > 12) continue;
       const fee = mode==='overlap' && !owns ? terms.price : 0;
       const provider = owner==='bob' ? 'host_a' : 'host_b';
-      const cost = timing.jobs.reduce((n,j)=> n+j.duration*s.executionProviders[provider].pricePerTick,0) + fee;
+      const cost=timing.jobs.reduce((n,j)=>n+j.duration*s.executionProviders[provider].pricePerTick,0)
+        + fee + returns.length*(cycle?.returnPrice??1);
       const short = Math.max(0,cost-s.balances[owner]);
       if (short>8 || (short && p.funding==='cash')) continue;
       const funding = short ? p.funding : 'cash';
@@ -80,7 +110,7 @@ export function optionsFor({s, owner, round, district, terms, owns, p}) {
       // beyond what is actually available at this head.
       if (gain<=0 || loss>p.maxLoss || loss<0) continue;
       plans.push({ id:'r'+round+'_'+owner+'_'+d.id+'_'+units, customer:d.id, units, price:d.price, mode,
-        funding, fee, ...(bonus ? {bonus} : {}), provider, cost, advance, make, held:held.slice(0,units), gain, loss });
+        funding, fee, ...(mill ? {forge:mill.forge,returns,...(returns.length ? {returnPrice:cycle.returnPrice}: {})} : {}), ...(bonus ? {bonus} : {}), provider, cost, advance, make, held:held.slice(0,units), gain, loss });
     }
   }
   return plans;

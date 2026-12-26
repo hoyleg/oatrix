@@ -5,8 +5,8 @@ import { fixtureKey, publicKey, signPayload, verifyPayload } from '../src/identi
 import { PortableSigner } from '../src/local-signer.mjs';
 import { Journal } from '../src/journal.mjs';
 import { workMandateGenesis, recipeHash, FORGE_CONTENT } from '../src/industrial-genesis.mjs';
-import { issueDesign, timetable, verifyDesign } from './quay-design.mjs';
-import { towns, shops, parameters, standard, demandFor, settleWater, useful, optionsFor, pick, clearMarket } from './quay-policy.mjs';
+import { issueDesign, verifyDesign } from './quay-design.mjs';
+import { towns, shops, parameters, standard, demandFor, settleWater, useful, scheduleFor, optionsFor, pick, clearMarket } from './quay-policy.mjs';
 
 const DOMAIN = 'OATRIX-MILLS-CONTRACT-1';
 const roots = new Map();
@@ -14,7 +14,7 @@ function key(id) {
   if (!roots.has(id)) roots.set(id,fixtureKey(id));
   return roots.get(id);
 }
-function opening(p) {
+export function opening(p) {
   const s = workMandateGenesis();
   s.world = 'oatrix-mills-v1';
   for (const id of ['dara','bank',...towns]) {
@@ -37,8 +37,8 @@ function opening(p) {
   return s;
 }
 
-function ledger(genesis) {
-  const j = new Journal(genesis), signers = new Map();
+export function ledger(genesis, j=new Journal(genesis)) {
+  const signers = new Map();
   function send(who,action,args,delegate=null) {
     const state=j.state;
     if (delegate) {
@@ -67,7 +67,7 @@ function contract(s, head, owner, plan, design) {
   return {body,signatures};
 }
 
-function service({j,send}, who, provider, amount, id, termsHash, outputHash) {
+export function service({j,send}, who, provider, amount, id, termsHash, outputHash) {
   send(who,'openService',{id,provider,budget:amount,until:j.state.tick+12,termsHash});
   const receipt={world:j.state.world,service:id,request:'receipt',amount,termsHash,outputHash};
   send(who,'settleService',{receipt,providerSignature:signPayload('OATRIX-SERVICE-1',receipt,key(provider))});
@@ -79,20 +79,30 @@ function admit(lab, shop, plan, signed, design, schedule) {
   if (plan.funding==='deposit') service(lab,plan.customer,id,plan.advance,'reserve_'+plan.id,termsHash,hash(plan));
   if (plan.fee) service(lab,id,'alice',plan.fee,'use_'+plan.id,termsHash,design.digest);
   if (!plan.make) return;
+  const recovered=plan.returns?.length??0;
+  for (const [index,asset] of (plan.returns??[]).entries()) {
+    const sale='return_'+plan.id+'_'+index;
+    send(plan.customer,'offer',{id:sale,asset,price:plan.returnPrice,until:j.state.tick+1});
+    send(id,'buy',{offer:sale,termsHash:hash(j.state.offers[sale])});
+    const retired=send(id,'dismantle',{asset});
+    demand(hash(retired.event.details.returned)===hash({ore:2,wood:1}),'MILLS_RECOVERY');
+  }
   const s=j.state, provider=plan.provider, providerHash=hash(s.executionProviders[provider]);
   const materials={ore:2*plan.make,wood:plan.make};
   const mandate='work_'+plan.id;
   const recipes={pump:hash(design.recipe),ore:recipeHash(s,'mine_ore'),wood:recipeHash(s,'mine_wood')};
-  const scope={recipes:Object.values(recipes),machines:[id+'_extractor',id+'_forge'],
-    providers:[{id:provider,termsHash:providerHash}],inputs:materials,extraction:materials,jobs:4*plan.make};
-  send(id,'delegateWork',{id:mandate,publicKey:publicKey(key(id+'_'+mandate)),budget:plan.cost-plan.fee,
+  const forge=plan.forge??id+'_forge', fresh=plan.make-recovered;
+  const scope={recipes:fresh?Object.values(recipes):[recipes.pump],machines:fresh?[id+'_extractor',forge]:[forge],
+    providers:[{id:provider,termsHash:providerHash}],inputs:materials,
+    extraction:{ore:2*fresh,wood:fresh},jobs:plan.make+3*fresh};
+  send(id,'delegateWork',{id:mandate,publicKey:publicKey(key(id+'_'+mandate)),budget:plan.cost-plan.fee-recovered*(plan.returnPrice??0),
     until:s.tick+12,scope});
-  const timeline=timetable(plan.make,plan.mode==='overlap' ? design.program.lookahead*3 : 0);
+  const timeline=scheduleFor(plan.make,plan.mode,design.program.lookahead,recovered);
   demand(timeline.finish<=12,'MILLS_WINDOW');
   for (const [i,job] of timeline.jobs.entries()) {
     const product=job.kind==='pump';
     const args={id:product ? 'pump_'+plan.id+'_'+job.n : 'raw_'+plan.id+'_'+i,
-      machine:id+(product?'_forge':'_extractor'),provider,termsHash:providerHash,recipe:recipes[job.kind]};
+      machine:product?forge:id+'_extractor',provider,termsHash:providerHash,recipe:recipes[job.kind]};
     schedule[job.start].push({id,mandate,args});
   }
 }
@@ -130,14 +140,14 @@ function closeOrder(lab, shop, signed, refused, town, rate) {
   return refused ? [] : products;
 }
 
-function menu(s, memory, round, p, design, participants=shops) {
+function menu(s, memory, round, p, design, participants=shops, cycle=null) {
   const district=towns.map(id=>{
     const active=memory.active[id].filter(asset=>s.assets[asset].owner===id).length;
-    return demandFor(id,round,memory.water[id],active,s.balances[id],p);
+    return demandFor(id,cycle?.period??round,memory.water[id],active,s.balances[id],p);
   });
   const input={};
   for (const owner of participants) {
-    const options=optionsFor({s,owner,round,district,terms:design,owns:memory.owns[owner],p});
+    const options=optionsFor({s,owner,round,district,terms:design,owns:memory.owns[owner],p,cycle});
     input[owner]={owner,p,round,options,history:memory.history[owner]};
   }
   return {district,input};
@@ -162,9 +172,9 @@ export function initialBid(owner, offer, input=standard) {
   return {owner,head:j.head,offer:hash(offer),primary,fallback};
 }
 
-function runRound(lab, memory, round, p, design, approvals) {
+export function runRound(lab, memory, round, p, design, approvals, cycle=null) {
   const {j,send}=lab, s=j.state,head=j.head;
-  const {district,input}=menu(s,memory,round,p,design);
+  const {district,input}=menu(s,memory,round,p,design,shops,cycle);
   const decisions=clearMarket(input), contracts=[];
   if (approvals && round===1) {
     for (const id of shops) {
@@ -185,7 +195,7 @@ function runRound(lab, memory, round, p, design, approvals) {
       probability:null,defaulted:false,bids};
     if (!plan) return row;
     // Rebuild admissible plans at the frozen opening state before signing.
-    const safe=optionsFor({s,owner:id,round,district,terms:design,owns:memory.owns[id],p});
+    const safe=optionsFor({s,owner:id,round,district,terms:design,owns:memory.owns[id],p,cycle});
     demand(safe.some(x=>hash(x)===hash(plan)),'MILLS_UNAUTHORISED_BID');
     const signed=contract(s,head,id,plan,design);
     contracts.push(signed);
@@ -207,8 +217,9 @@ function runRound(lab, memory, round, p, design, approvals) {
     const {selected:plan}=decisions[row.id];
     if (!plan) continue;
     // This fact is never passed to the adviser. Collection happens after work.
+    const period=cycle?.period??round;
     const refused=plan.customer==='marsh' &&
-      ((p.refusal==='first' && round===1) || (p.refusal==='repeat' && round<=3));
+      ((p.refusal==='first' && period===1) || (p.refusal==='repeat' && period<=3));
     const town=district.find(d=>d.id===plan.customer);
     const signed=contracts.find(c=>c.body.owner===row.id);
     const products=closeOrder(lab,row,signed,refused,town,p.service);

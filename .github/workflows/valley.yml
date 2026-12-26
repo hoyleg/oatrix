@@ -1,0 +1,80 @@
+name: valley-relay
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: valley-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  first:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      seal: ${{ steps.relay.outputs.seal }}
+      part0: ${{ steps.relay.outputs.part0 }}
+      part1: ${{ steps.relay.outputs.part1 }}
+      part2: ${{ steps.relay.outputs.part2 }}
+      part3: ${{ steps.relay.outputs.part3 }}
+      part4: ${{ steps.relay.outputs.part4 }}
+      part5: ${{ steps.relay.outputs.part5 }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - id: relay
+        run: node scripts/valley-relay.mjs first
+  second:
+    needs: first
+    runs-on: windows-latest
+    timeout-minutes: 5
+    outputs:
+      seal: ${{ steps.relay.outputs.seal }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - id: relay
+        env:
+          FIRST_SEAL: ${{ needs.first.outputs.seal }}
+          PART0: ${{ needs.first.outputs.part0 }}
+          PART1: ${{ needs.first.outputs.part1 }}
+          PART2: ${{ needs.first.outputs.part2 }}
+          PART3: ${{ needs.first.outputs.part3 }}
+          PART4: ${{ needs.first.outputs.part4 }}
+          PART5: ${{ needs.first.outputs.part5 }}
+        run: node scripts/valley-relay.mjs second
+  audit:
+    needs: [first, second]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - id: relay
+        env:
+          FIRST_SEAL: ${{ needs.first.outputs.seal }}
+          SECOND_SEAL: ${{ needs.second.outputs.seal }}
+        run: node scripts/valley-relay.mjs audit
+  reader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - run: npm run valley
+      - run: node scripts/valley-browser.mjs
