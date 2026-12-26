@@ -1,5 +1,11 @@
 # Oatrix
 
+## The Mill Towns · P0.9 review candidate
+
+Two workshops can buy the same invention, decline orders, learn from refused collections and trade under separate spending limits. Two towns change their orders as water arrives. In the ordinary season both workshops adopt, the water shortfall falls from seven to zero, and both workshops earn less than when neither has access.
+
+Use Node **22.16.0+**. Run `npm run mills` and open `.oatrix/mills/index.html` to compare 62 seasons, including a grid of 40 pricing options. Run `npm run mills:verify` to regenerate the evidence. The separate `npm run mills:handover` drill moves the writer during a live order. No installation or account is needed. [Results, assumptions, commands and review boundaries](docs/mill-towns.md). This draft builds on the Waterworks candidate.
+
 ## Replication review candidate (P0.7)
 
 This branch adds **separate-file, separate-process checkpoint-pinned catch-up** on top of the reviewed P0.6 durable journal. It is not yet integrated into `main` and does not introduce consensus or automatic writer failover. Run `npm run demo:replication` for the three-process demonstration, or `npm run verify` for all checks. Requires Node **22.16.0+**, no package installation. Read [the protocol, exact operating commands and trust boundary](docs/replication-v0.1.md) and [verification](docs/verification-replication-v0.1.md).
