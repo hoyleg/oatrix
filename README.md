@@ -28,6 +28,12 @@ The browser screens remain fixed-scenario viewers. `/api/state` and
 consensus or production persistence assurance**. See
 [the operating and recovery contract](docs/durable-journal-v0.1.md).
 
+## The Waterworks · P0.8 review candidate
+
+Can a workshop afford the improvement it pays for? The [Waterworks experiment](docs/waterworks.md) compares five ways to get a forge, then puts an actual scheduling change through a funded trial. A [three-process recovery drill](docs/works-recovery.md) checks the resulting title, sales and settlement receipts after the original host is lost.
+
+On Node 22.16 or later, run `npm run works` and open `.oatrix/waterworks/waterworks.html`. The single file works offline. Run `npm run works:verify` to reproduce the results and `npm run works:recover -- paid` for the private pilot. Demand is a declared assumption. All units are disposable.
+
 ## Run it
 
 Install a supported Node.js release, version 22.16.0 or later. No package installation, model credentials, database, Docker or paid service is needed.

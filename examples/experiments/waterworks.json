@@ -1,0 +1,12 @@
+{
+  "orders": 3,
+  "price": 20,
+  "window": 12,
+  "chance": 50,
+  "bench": false,
+  "rate": 1,
+  "withdraw": false,
+  "serial": false,
+  "cash": 19,
+  "reinvest": true
+}

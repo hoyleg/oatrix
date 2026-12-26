@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>The Waterworks · Oatrix</title>
+<style>
+:root{--ink:#132f3e;--blue:#185b7e;--rule:#c7cec9;--slate:#49626a;--accent:#b44119;--tint:#f8e7d9;--paper:#faf9f4;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.46 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(91%,1160px);margin:auto}
+button,select,input,summary{color:inherit;cursor:pointer;font:inherit}
+button{background:none;border:0}
+button:hover,summary:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid #2672b8;outline-offset:2px}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+h1,h2,h3{font:normal 32px/1.04 Georgia,"Times New Roman",serif;letter-spacing:-.037em}
+h1{font-size:clamp(50px,5.75vw,82px);letter-spacing:-.055em}
+h1 span{color:var(--accent)}
+small,.cap,th,dt,.eyebrow{font:600 12px/1.35 var(--mono);letter-spacing:.055em;text-transform:uppercase}
+.muted,small,th,.cap,dt{color:var(--slate)}
+header,.brand,.hero,.specs,.where,.legend,.sectionhead,.tickbar{display:flex;align-items:center}
+header{justify-content:space-between;border-bottom:1px solid var(--rule);padding:17px 0}
+.brand{font-weight:850;font-size:19px;letter-spacing:.18em;gap:10px}
+.brand svg{width:28px;height:28px}
+.eyebrow{display:flex;align-items:center;gap:10px}
+.eyebrow:before{content:"";display:inline-block;width:9px;height:9px;background:var(--accent)}
+.hero{justify-content:space-between;gap:18px;padding:17px 0 18px}
+.hero p{font-size:clamp(16px,1.5vw,19px);max-width:585px;margin-top:13px;text-wrap:pretty}
+.pump{width:min(39%,448px);flex-shrink:0}
+.specs{background:var(--ink);color:white;padding:17px 22px;gap:4%;align-items:stretch}
+.picker{flex:1;min-width:0}
+.specs .cap,dt{color:#c3d9df}
+.specs .cap{display:block;margin-bottom:5px}
+.where{gap:5px}
+.where select,.where button,.tickbar button{border:1px solid #77909b;height:40px}
+.where select{color:var(--ink);background:var(--paper);font-size:16px;font-weight:650;padding:0 8px;min-width:0;flex:auto}
+.where button,.tickbar button{width:40px;flex:none;font-size:20px;padding:0}
+[hidden]{display:none!important}
+.where button:hover{background:#345669;text-decoration:none}
+.where :focus-visible{outline-color:#f1ac72}
+.specs dl{border-left:1px solid #54717b;padding-left:3.7%;display:flex;justify-content:space-between;gap:12px;min-width:58%}
+.specs dd{font:500 21px/1.36 var(--mono);margin-top:10px}
+dd span{font-size:13px;color:#c3d9df}
+#note{padding:12px 0;font-size:15px;border-bottom:1px solid var(--rule);text-wrap:pretty}
+.comparison,.production{display:grid;grid-template-columns:1.65fr 1fr;gap:4%;padding:28px 0 30px}
+.comparison>*,.production>*{min-width:0}
+.sectionhead{gap:6px;justify-content:space-between;flex-wrap:wrap;margin-bottom:15px}
+table{width:100%;border-collapse:collapse;text-align:right}
+th,td{border-bottom:1px solid var(--rule);padding:8px}
+th:first-child,td:first-child{text-align:left}
+th:last-child,td:last-child{padding-right:12px}
+td{font:500 16px/1.35 var(--mono)}
+#rows tr{cursor:pointer}
+#rows td:first-child{padding:0}
+#rows button{font:600 15px/1.25 system-ui,sans-serif;text-align:left;width:100%;padding:12px}
+#rows tr:hover{background:#e7eef0}
+#rows .selected{background:var(--tint);box-shadow:inset 4px 0 var(--accent)}
+.selected button{color:#973210}
+.output{width:32%}
+.meter{display:flex;align-items:center;gap:12px}
+.track{display:block;background:#dde3e2;height:12px;flex:1}
+.bar{display:block;height:100%;background:var(--blue)}
+.selected .bar{background:var(--accent)}
+#take{border-left:1px solid var(--rule);padding-left:9%}
+#take h3{font-size:clamp(30px,3vw,40px);margin:16px 0 12px;text-wrap:balance}
+#take p{margin-bottom:13px;text-wrap:pretty}
+#which{color:var(--accent)}
+#ref{max-width:100%;font-size:15px;font-weight:600;border:0;border-bottom:1px solid var(--ink);background:none;padding:5px}
+#take label{font-size:14px;color:var(--slate)}
+.hint{font-size:13px;color:var(--slate);margin-top:9px}
+.production{border-top:2px solid var(--ink)}
+.production h2{font-size:29px}
+#method{font-size:15px;min-height:44px}
+.legend{gap:13px;flex-wrap:wrap;font-size:13px;margin:21px 0 13px}
+.ore{background:var(--slate)}.wood{background:#bc8936}.forge{background:#c14921}.pumpjob{background:var(--blue)}
+.legend i{width:11px;height:11px;display:inline-block;margin-right:5px}
+.production{--left:124px}
+#chart{position:relative}
+.band,.axis,.tickbar{display:grid;grid-template-columns:var(--left) 1fr;align-items:center}
+.band{font-size:13px;padding:3px 0}
+.lane{height:23px;position:relative;background:#e7e9e6}
+.lane i{position:absolute;inset-block:0;border-right:1px solid var(--paper)}
+.scale{margin-left:var(--left);position:absolute;inset:0;pointer-events:none}
+.scale:before,.scale:after{content:"";position:absolute;top:0;bottom:0;left:var(--order);border-left:1px dashed var(--ink)}
+.scale:after{left:var(--tick);border-left:2px solid var(--accent);box-shadow:0 0 0 1px var(--paper)}
+.axis{font:13px var(--mono);margin-top:6px}
+.axis div{display:flex;justify-content:space-between;position:relative;min-height:20px}
+.axis b{position:absolute;transform:translateX(-50%);font-weight:400;white-space:nowrap}
+.tickbar{margin:10px 0;padding:8px 0;border-block:1px solid var(--rule)}
+.tickbar>div{display:flex;align-items:center;gap:5px}
+.tickbar button{height:34px;width:34px;border-color:var(--rule)}
+.tickbar button:disabled{opacity:.35;cursor:default}
+output{font:600 17px var(--mono);color:var(--accent);min-width:39px;text-align:center}
+input{accent-color:var(--accent);margin:0;width:100%;min-height:36px}
+#at{font-size:14px}
+.record{display:grid;grid-template-columns:50px 84px 1fr;gap:6px;padding:6px 0;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+.record span:first-child{font:14px/1.5 var(--mono);color:var(--slate)}
+#cash td{font-size:15px;padding-block:6px}
+#cash td:first-child{font:15px system-ui,sans-serif}
+#cash tr:last-child{border-top:2px solid var(--ink)}
+details{border-top:1px solid var(--rule);padding:12px 0;font-size:15px}
+summary{font-weight:650;padding:5px 0}
+details p{margin:10px 0;max-width:78ch}
+code{font:13px var(--mono);overflow-wrap:anywhere}
+footer{padding:20px 0 30px;border-top:1px solid var(--rule);color:var(--slate);font-size:13px}
+@media(max-width:980px){
+  .comparison,.production{grid-template-columns:1.45fr 1fr;gap:3%}
+  #take{padding-left:6%}
+  .specs{gap:2%;padding:15px}
+  .specs dl{padding-left:2%;gap:8px}
+  .specs dd{font-size:18px}
+  .specs dt,th{font-size:11px}
+  .output{width:24%}
+}
+@media(max-width:800px){
+  .comparison,.production{display:block;padding:22px 0}
+  #take,.production>section+section{margin-top:24px}
+  #take{padding-left:16px;border-left:3px solid var(--accent)}
+  #take h3{margin:8px 0}
+  .specs{display:block}
+  .specs dl{border:0;padding:0;margin-top:13px}
+  .specs dd{margin:4px 0 0}
+  .output{width:34%}
+  .hero p{font-size:15px}
+  .hero h1{font-size:clamp(40px,6.8vw,54px)}
+}
+@media(max-width:600px){
+  header{padding:12px 0}
+  .brand{font-size:15px}
+  .eyebrow,.cap,small{font-size:10px}
+  .hero{display:grid;grid-template-columns:68% 31%;gap:8px 1%;padding:15px 0}
+  .hero>div{display:contents}
+  .hero h1{font-size:clamp(28px,8.5vw,50px)}
+  .hero p{grid-column:1/-1;margin:0}
+  .pump{grid-column:2;grid-row:1;width:100%}
+  .specs{margin-inline:-3%;padding:12px}
+  .specs dt{letter-spacing:0;font-size:10px}
+  .specs dd{font-size:16px}
+  .specs dd span{display:none}
+  #note{font-size:14px}
+  .comparison h2,.production h2{font-size:27px}
+  th,td{padding:7px 4px}
+  th{letter-spacing:0;font-size:10px}
+  td{font-size:15px}
+  #rows button{font-size:14px;padding:13px 8px}
+  .meter{gap:5px}
+  .track{height:9px}
+  .output{width:23%}
+  .record{font-size:13px;grid-template-columns:38px 67px minmax(0,1fr)}
+}
+@media(max-width:390px){
+  .sectionhead{align-items:start;flex-direction:column}
+  #rows button{line-height:1.3}
+  .output{width:20%}
+  .specs dt{font-size:9px}
+  #rows button{font-size:13px}
+}
+
+.pilot {border-top:2px solid var(--ink);padding:22px 0;display:grid;grid-template-columns:1fr 1fr;gap:5%}
+.pilot h2{font-size:30px;margin:9px 0}
+.pilot p{font-size:15px;margin:8px 0}
+.pilot th{font-size:11px}
+.pilot td:first-child{font:15px system-ui,sans-serif}
+.pilot .cap{color:var(--accent)}
+#jump{display:flex;gap:8px 15px;flex-wrap:wrap}
+#jump button{padding:4px 0;border-bottom:1px solid var(--blue);color:var(--blue);font-size:14px}
+#jump button[aria-pressed=true]{color:var(--accent);font-weight:700}
+#screen{border-left:3px solid var(--accent);padding-left:12px}
+#viable{font-size:13px;color:var(--slate)}
+@media(max-width:800px){.pilot{display:block}.pilot table{margin:14px 0}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 9 9 0H23L32 9V23L23 32H9L0 23ZM8 12V20L12 24H20L24 20V12L20 8H12Z"/><path d="M18 14H32V18H18Z" fill="#e67d42"/></svg>
+    OATRIX
+  </div>
+  <div class="eyebrow">Industrial experiments</div>
+</header>
+<div class="hero">
+  <div>
+    <h1>The Waterworks<span>.</span></h1>
+    <p>Would a public grant deliver more pumps than a private deal? Follow Bob’s workshop through five ways to get a forge.</p>
+  </div>
+  <svg class="pump" viewBox="0 0 450 176" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+    <defs>
+      <pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0 14V0H14" stroke="#d7dedb" stroke-width=".8"/></pattern>
+      <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0 5 5" stroke="#132f3e" stroke-width="1"/></pattern>
+      <path id="vane" d="M0-13Q27-18 26-37Q24-14 7-10Z" fill="#efaf7e" stroke="#b44119"/>
+      <g id="bolt" fill="#faf9f4"><circle cx="0" cy="-55" r="3"/><path d="M-2-55H2"/></g>
+      <g id="rib"><rect x="238" y="63" width="99" height="5" rx="2" fill="#d4e2e4"/></g>
+    </defs>
+    <path fill="url(#grid)" stroke="none" d="M0 0H450V176H0Z"/>
+    <g stroke-width="1" stroke-dasharray="6 4" opacity=".65"><path d="M2 90H446M127 0V176"/></g>
+    <path fill="url(#hatch)" d="M53 156H382V164H53Z"/>
+    <path fill="#faf9f4" d="M64 165H43V156H64ZM391 165H370V156H391Z"/>
+    <path fill="#d4e2e4" d="M93 132 79 156H175L161 132ZM229 156 251 127H329L352 156Z"/>
+    <path d="M180 76H226V104H180Z" fill="#faf9f4"/>
+    <path d="M181 85H222V95H181Z" fill="#efaf7e" stroke="#b44119"/>
+    <path d="M194 80V100M200 80V100M206 80V100"/>
+    <path fill="#faf9f4" d="M221 57H350Q374 57 374 79V102Q374 124 350 124H221Z"/>
+    <path fill="#d4e2e4" d="M240 49H337L346 57V124L337 132H240L231 124V57Z"/>
+    <path d="M257 48V34H292V48M253 34H296V30H253ZM346 57V124M355 58V124"/>
+    <path d="M362 69V112M367 74V107" stroke-width="2.6" stroke-dasharray="6 3"/>
+    <use href="#rib"/><use href="#rib" y="10"/><use href="#rib" y="20"/><use href="#rib" y="30"/><use href="#rib" y="40"/><use href="#rib" y="50"/>
+    <path fill="#faf9f4" d="M155 36V17H187V86Q187 150 127 150A60 60 0 1 1 155 36Z"/>
+    <path fill="#d4e2e4" d="M148 12H194V19H148ZM151 8H157V12H151ZM185 8H191V12H185Z"/>
+    <circle cx="127" cy="90" r="50" fill="#d4e2e4"/>
+    <circle cx="127" cy="90" r="45" fill="#fff5ea"/>
+    <g transform="translate(127 90)">
+      <use href="#vane"/><use href="#vane" transform="rotate(60)"/><use href="#vane" transform="rotate(120)"/><use href="#vane" transform="rotate(180)"/><use href="#vane" transform="rotate(240)"/><use href="#vane" transform="rotate(300)"/>
+      <circle r="13" fill="#efaf7e" stroke="#b44119"/><circle r="7" fill="#faf9f4"/>
+      <use href="#bolt"/><use href="#bolt" transform="rotate(45)"/><use href="#bolt" transform="rotate(90)"/><use href="#bolt" transform="rotate(135)"/><use href="#bolt" transform="rotate(180)"/><use href="#bolt" transform="rotate(225)"/><use href="#bolt" transform="rotate(270)"/><use href="#bolt" transform="rotate(315)"/>
+    </g>
+    <path d="M138 88 195 31H232M309 60 352 17H421" stroke-width="1"/>
+    <g fill="currentColor" stroke="none" font-family="monospace" font-size="11"><text x="203" y="27">01</text><text x="388" y="13">02</text></g>
+    <circle cx="138" cy="88" r="3" fill="currentColor"/><circle cx="309" cy="60" r="3" fill="currentColor"/>
+  </svg>
+</div>
+<section class="specs" aria-label="Scenario assumptions">
+  <div class="picker">
+    <label class="cap" for="scenario">Choose a scenario</label>
+    <div class="where">
+      <button id="prev" aria-label="Previous scenario">←</button>
+      <select id="scenario"></select>
+      <button id="next" aria-label="Next scenario">→</button>
+    </div>
+  </div>
+  <dl id="terms"></dl>
+</section>
+<p id="note"></p>
+<noscript>Enable JavaScript to explore the recorded experiments.</noscript>
+<div class="comparison">
+  <section aria-labelledby="results">
+    <div class="sectionhead"><h2 id="results">Five strategies</h2><small>Cash changes in minor U</small></div>
+    <table>
+      <thead><tr><th>Strategy</th><th class="output">Sold</th><th>Bob</th><th>Treasury</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="hint">Select a row to inspect the workshop and its accounts. Bars show the share of the order sold.</p>
+    <p id="viable"></p>
+  </section>
+  <section id="take"  aria-live="polite">
+    <div id="which" class="cap"></div>
+    <h3 id="outcome"></h3>
+    <p id="finding"></p>
+    <label for="ref">Compare with</label> <select id="ref"></select>
+  </section>
+</div>
+<section class="pilot" aria-labelledby="pilotTitle">
+  <div>
+    <div class="cap">A separate experiment · Private order</div>
+    <h2 id="pilotTitle">Is a better schedule worth buying?</h2>
+    <p>Bob orders a forge in advance. Alice offers a controller that mines the next batch while the forge runs. Bob reserves 5 for the design and 1 for review. Can he still afford to start?</p>
+    <div id="jump" aria-label="Compare starting cash and cancellation"></div>
+  </div>
+  <div>
+    <table><thead><tr><th>Scheduling policy</th><th>Sold</th><th>Bob · minor U</th></tr></thead><tbody id="trial"></tbody></table>
+    <p id="screen"></p>
+    <p id="payout" class="hint"></p>
+  </div>
+</section>
+<div class="production">
+  <section>
+    <div class="sectionhead"><h2>Workshop log</h2><small id="strategy"></small></div>
+    <p id="method"></p>
+    <div class="legend"><span><i class="ore"></i>Ore</span><span><i class="wood"></i>Wood</span><span><i class="forge"></i>Forge</span><span><i class="pumpjob"></i>Pump</span></div>
+    <p class="hint" id="execution" style="margin-bottom:8px"></p>
+    <div id="chart"></div>
+    <div id="axis" class="axis"></div>
+    <div class="tickbar">
+      <div>
+        <button id="back" aria-label="Previous tick">−</button>
+        <output for="clock" id="tick"></output>
+        <button id="ahead" aria-label="Next tick">+</button>
+      </div>
+      <input type="range" id="clock" min="0" aria-label="Inspect a tick in the journal">
+    </div>
+    <div id="at" aria-live="polite"></div>
+  </section>
+  <section>
+    <div class="sectionhead"><h2>Where the money goes</h2><small>Minor U</small></div>
+    <table id="cash" aria-label="Cash changes by account"></table>
+    <p class="hint" id="funding"></p>
+  </section>
+</div>
+<details>
+  <summary id="receiptTitle">Journal</summary>
+  <div id="receipts"></div>
+</details>
+<details>
+  <summary>How Bob pays for a better schedule</summary>
+  <p>The second experiment holds the private order for a forge constant and compares two ways of running it. Bob can wait for each pump to finish or prepare the next batch while the forge runs. This comparison always uses both schedules, whatever the setting above.</p>
+  <p>The reviewer measures extra deliveries and the change in Bob’s cash before fees. The design earns 5 only if at least one extra pump sells and the cash gain reaches 7. A completed review earns 1 either way. Both amounts are held in escrow before work starts. Bob recovers any unspent balance after the deadline.</p>
+  <p>The cash check forecasts both routes using only the order and balances visible at tick 8. It skips the trial if either threshold looks unreachable. It cannot predict a cancellation. These rules run in the experiment. The ledger checks signatures, amounts and ownership. A second person did not perform the simulated inspection.</p>
+  <p id="trialHashes"></p>
+</details>
+<details>
+  <summary>How the experiment works</summary>
+  <p>Prices are in minor U per pump. Alice can make a forge. The bench setting shows whether Bob can make his own. Bob makes pumps. Cora has a separate budget and announces her order at tick 8. Each pump needs two ore, one wood and three forge ticks. Except in the serial run, Bob can extract materials while a forge runs.</p>
+  <p>Buying on the spot market shifts the risk of an unsold forge to Alice. The sale estimate is her forecast of selling the forge. She quotes a price that aims to earn one minor U above cost in expectation. With a grant, the treasury pays for construction and review. Ordering ahead puts the risk on Bob, who takes delivery even if demand disappoints.</p>
+  <p>Bob chooses the highest expected cash gain from tick 8 onwards, assuming that Cora pays. The table includes earlier costs and reports actual payments. Select a tick on the workshop log to check which commands ran.</p>
+  <p>These are deterministic replays of signed lab commands with public test identities. Demand, prices and participant behaviour are assumptions. Cash changes leave out the value of stock and equipment that participants keep. A journal digest identifies a particular history. It cannot establish which history a network should accept.</p>
+</details>
+<footer>Oatrix · Offline experiment reader · 100 minor U = 1 U. All balances are resettable test units with no redemption promise.</footer>
+</main>
+<script>
+const data = /*WORKS_DATA*/null;
+const byId = id => document.getElementById(id);
+const names = {late:'Build to order', early:'Build ahead', spot:'Spot market', grant:'Public grant', forward:'Order ahead'};
+const accounts = {bob:'Bob · workshop', alice:'Alice · forge builder', cora:'Cora · customer', reviewer:'Inspector',
+  host_a:'Provider A', host_b:'Provider B', treasury:'Treasury', founder:'Founder'};
+const cash = amount => amount > 0 ? '+' + amount : amount < 0 ? '−' + Math.abs(amount) : '0';
+const pumps = count => count === 1 ? '1 pump' : count + ' pumps';
+const esc = text => String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const scenario = byId('scenario'), reference = byId('ref'), clock = byId('clock');
+let current, selected = 'grant', against = 'spot';
+const arm = id => current.arms.find(row => row.id === id);
+
+function compare() {
+  const a = arm(selected), b = arm(against), d = a.sold - b.sold;
+  byId('which').textContent = names[selected] + ' / ' + names[against];
+  byId('outcome').textContent = d === 0 ? a.sold ? 'Both sell ' + pumps(a.sold) + '.' : 'Neither makes a sale.'
+    : Math.abs(d) + (d > 0 ? ' more' : ' fewer') + (Math.abs(d) === 1 ? ' pump sold.' : ' pumps sold.');
+  const increment = a.net.treasury - b.net.treasury;
+  const delta = n => n === 0 ? 'unchanged' : Math.abs(n) + ' minor U ' + (n > 0 ? 'higher' : 'lower');
+  const first = a.first && b.first && a.first !== b.first
+    ? ' First delivery moves from tick ' + b.first + ' to tick ' + a.first + '.' : '';
+  const best = Math.max(...current.arms.filter(x => x.id !== 'grant').map(x => x.sold));
+  const note = a.id === 'grant' || b.id === 'grant' ? ' Private strategies sell up to ' + pumps(best) + '.' : '';
+  byId('finding').textContent = 'Bob’s closing balance is ' + delta(a.net.bob - b.net.bob) +
+    ' and the treasury’s is ' + delta(increment) + '.' + first + note;
+}
+
+function inspectTick() {
+  const t = Number(clock.value), a = arm(selected);
+  byId('tick').textContent = t;
+  byId('back').disabled = t === 0;
+  byId('ahead').disabled = t === Number(clock.max);
+  byId('chart').style.setProperty('--tick', (100 * t / clock.max) + '%');
+  const commands = a.events.filter(e => e.tick === t);
+  const active = a.jobs.filter(j => j.start <= t && t < j.end);
+  const at = byId('at');
+  at.replaceChildren();
+  if (active.length) {
+    const p = document.createElement('p');
+    p.textContent = 'In progress · ' + active.map(j => j.owner + ' / ' + j.kind + ' until tick ' + j.end).join(' · ');
+    at.append(p);
+  }
+  if (!commands.length) at.append('No commands issued at tick ' + t + '.');
+  for (const event of commands) at.append(record(event));
+}
+function record(e) {
+  const line = document.createElement('div');
+  line.className = 'record';
+  for (const field of ['#' + e.seq, e.who.charAt(0).toUpperCase() + e.who.slice(1), e.label]) {
+    const cell = document.createElement('span');
+    cell.textContent = field;
+    line.append(cell);
+  }
+  return line;
+}
+
+function workshop(a) {
+  const end = current.input.window + 8;
+  const scale = n => 100 * n / end + '%';
+  byId('strategy').textContent = names[selected];
+  byId('method').textContent = (a.ask === null ? '' : 'Alice asks ' + a.ask + ' minor U. ') +
+    ({Buy:'Bob buys the forge.', Build:'Bob builds his own forge.', Decline:current.input.orders ? 'Bob declines the order.' : 'Bob has no work.',
+      'Use own forge':'Bob uses the forge he already owns.'}[a.decision] || a.decision) + ' ' + a.reason +
+    ' Bob makes ' + pumps(a.made) + (a.first === null ? '.' : ' and first delivers at tick ' + a.first + '.') +
+    (a.stock && a.stock.ore + a.stock.wood ? ' He keeps ' + a.stock.ore + ' ore and ' + a.stock.wood + ' wood.' : '');
+  const chart = byId('chart'), lanes = new Map();
+  chart.style.setProperty('--order', scale(8));
+  for (const j of a.jobs) {
+    const lane = (j.owner === 'bob' ? 'Bob' : 'Alice') + ' · ' + ({ore:'Extractor',wood:'Extractor',forge:'Bench',pump:'Forge'}[j.kind]);
+    const name = j.kind === 'pump' ? 'pumpjob' : j.kind;
+    const tip = j.kind + ' · ticks ' + j.start + '–' + j.end + ' · ' + j.fee + ' minor U';
+    const mark = '<i class="' + name + '" style="left:' + scale(j.start) + ';width:' + scale(j.end - j.start) + '" title="' + tip + '"></i>';
+    lanes.set(lane, (lanes.get(lane) || '') + mark);
+  }
+  if (!lanes.size) lanes.set('No jobs', '');
+  chart.innerHTML = [...lanes].map(([lane, marks]) => '<div class="band">' + lane + '<div class="lane">' + marks + '</div></div>').join('') +
+    '<div class="scale"></div>';
+  byId('axis').innerHTML = 'Tick<div>0<b style="left:' + scale(8) + '">8' + (end < 12 ? '' : ' · Order') + '</b><span>' + end + '</span></div>';
+  clock.max = end;
+  inspectTick();
+  byId('cash').innerHTML = Object.entries(accounts).map(([name, label]) =>
+    '<tr><td>' + label + '</td><td>' + cash(a.net[name]) + '</td></tr>').join('') +
+    '<tr><td>Total change</td><td>' + cash(Object.values(a.net).reduce((n, v) => n + v, 0)) + '</td></tr>';
+  byId('funding').textContent = 'The treasury collects ' + a.levy + ' in levies and pays out ' + a.spend +
+    ' in commissions.' + (a.owner ? ' ' + (a.owner === 'alice' ? 'Alice keeps' : 'Bob takes title to') + ' the inspected forge.' : '');
+  byId('receiptTitle').textContent = names[selected] + ' · Journal of ' + a.sequence + ' signed commands';
+  const journal = byId('receipts');
+  journal.innerHTML = '<p>Final journal digest<br><code>' + esc(a.head) + '</code></p>';
+  let last;
+  for (const e of a.events) {
+    if (last !== e.tick) {
+      const title = document.createElement('p');
+      title.className = 'cap';
+      title.textContent = 'Tick ' + e.tick;
+      journal.append(title);
+      last = e.tick;
+    }
+    journal.append(record(e));
+  }
+}
+
+function choose(id) {
+  if (id === against) against = selected;
+  selected = id;
+  const a = arm(selected);
+  for (const row of byId('rows').rows) {
+    const active = row.dataset.id === id;
+    row.classList.toggle('selected', active);
+    row.querySelector('button').setAttribute('aria-pressed', active);
+  }
+  reference.replaceChildren(...current.arms.filter(x => x.id !== id).map(x => new Option(names[x.id], x.id)));
+  reference.value = against;
+  compare();
+  workshop(a);
+}
+function displayTrial() {
+  const {trial:t,screen:s} = current;
+  const line = (policy, sold, value) => '<tr><td>' + policy + '</td><td>' + sold +
+    '</td><td>' + (value === null ? '—' : cash(value)) + '</td></tr>';
+  byId('trial').innerHTML = line('One job at a time', t ? t.serialSold : s.sold, t ? t.before : s.net) +
+    line('Always trial if funded', t ? t.proposedSold : '—', t ? t.after : null) +
+    line('Check cash first', s.sold, s.net);
+  byId('screen').textContent = s.skip ? 'Skip the trial. ' + s.skip :
+    'Try the controller. Bob ends ' + (t.gainAfterFees === 0 ? 'level with the serial run.' :
+      Math.abs(t.gainAfterFees) + ' minor U ' + (t.gainAfterFees > 0 ? 'ahead of' : 'behind') + ' the serial run after fees.');
+  byId('payout').textContent = !t ? 'No escrow opened.' : 'In the trial, review earns 1. ' +
+    (t.accepted ? 'Alice earns 5 for the design.' : 'The design misses the threshold. Bob recovers 5.');
+  byId('trialHashes').textContent = 'Cash check journal · ' + s.head + (t ?
+    ' · Serial journal · ' + t.serialHead + ' · Trial journal · ' + t.settledHead : '');
+  byId('trialHashes').style.overflowWrap = 'anywhere';
+  byId('viable').textContent = 'Private strategies where both Alice and Bob avoid a cash loss deliver up to ' +
+    pumps(current.effects.cashFloor) + '.';
+  byId('jump').replaceChildren();
+  for (const [id,label] of [['rush','Rush order'],['cash','11 units'],['reuse','19 units'],['funded','25 units'],['walk','Cancellation']]) {
+    const i = data.cases.findIndex(c=>c.id===id);
+    if (i < 0) continue;
+    const button = document.createElement('button');
+    button.textContent = label;
+    button.setAttribute('aria-pressed', id === current.id);
+    button.onclick = () => { scenario.selectedIndex = i; loadScenario(); };
+    byId('jump').append(button);
+  }
+}
+function loadScenario() {
+  current = data.cases[scenario.selectedIndex];
+  const p = current.input;
+  byId('terms').innerHTML = [['Pumps',p.orders,''],['Price',p.price,'minor U'],['Due tick',8 + p.window,''],
+    ['Sale est.',p.chance + '%',''],['Bench',p.bench ? 'Yes':'No','']].map(([name,value,unit]) =>
+    '<div><dt>' + name + '</dt><dd>' + value + ' <span>' + unit + '</span></dd></div>').join('');
+  byId('note').textContent = current.note + ' Bob starts with ' + p.cash + ' minor U. ' +
+    (p.reinvest ? 'He can reuse settled payments.' : 'He budgets all jobs up front.');
+  displayTrial();
+  byId('execution').textContent = (p.serial ? 'Serial jobs' : 'Overlapping jobs allowed') +
+    ' · ' + p.rate + ' minor U per machine tick';
+  byId('rows').innerHTML = current.arms.map(a =>
+    '<tr data-id="' + a.id + '"><td><button>' + names[a.id] + '</button></td>' +
+    '<td><div class="meter"><span class="track"><span class="bar" style="width:' + (100*a.sold/Math.max(p.orders,1)) +
+    '%"></span></span>' + a.sold + '</div></td><td>' + cash(a.net.bob) + '</td><td>' + cash(a.net.treasury) + '</td></tr>').join('');
+  clock.max = 8 + p.window;
+  clock.value = 8;
+  choose(selected);
+}
+
+if (data) {
+  scenario.replaceChildren(...data.cases.map(c => new Option(c.title,c.id)));
+  scenario.selectedIndex = Math.max(0, data.cases.findIndex(c => c.id === 'rush'));
+  byId('prev').hidden = byId('next').hidden = data.cases.length === 1;
+  scenario.onchange = loadScenario;
+  for (const [id, step] of [['prev',-1], ['next',1]]) byId(id).onclick = () => {
+    scenario.selectedIndex = (scenario.selectedIndex + step + data.cases.length) % data.cases.length;
+    loadScenario();
+  };
+  reference.onchange = () => { against = reference.value; compare(); };
+  byId('rows').onclick = e => {
+    const row = e.target.closest('tr');
+    if (row) choose(row.dataset.id);
+  };
+  clock.oninput = inspectTick;
+  byId('back').onclick = () => { clock.stepDown(); inspectTick(); };
+  byId('ahead').onclick = () => { clock.stepUp(); inspectTick(); };
+  loadScenario();
+} else byId('note').textContent = 'Open the built experiment reader to load the recorded cases.';
+</script>
+</body>
+</html>
