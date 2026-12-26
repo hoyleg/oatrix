@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Oatrix · The Mill Towns</title>
+<style>
+:root{--paper:#fbf8ef;--ink:#183a44;--dark:#122f3b;--water:#126b70;--accent:#a23a1b;--amber:#f3b059;--rule:#becbc5;--muted:#4b6266;--mono:ui-monospace,'Cascadia Mono',Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,main,footer{width:min(92%,1200px);margin:auto}
+h1,h2,h3,p,figure,ul,dl,dd{margin:0}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400;letter-spacing:-.035em;line-height:1.03}
+h1{font-size:clamp(52px,5.55vw,78px);letter-spacing:-.055em}
+h1 i{color:var(--accent);font-weight:400}
+h2{font-size:clamp(28px,2.7vw,35px)}
+h3{font-size:27px}
+button,select,summary{font:inherit;cursor:pointer;color:inherit}
+button{background:none;border:0;padding:0}
+summary{font-weight:650}
+button:hover,summary:hover,a:hover{text-decoration:underline;text-underline-offset:4px}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid #0768b5;outline-offset:2px}
+header,header nav,.logo,.intro,.hline,.flag,.timeline,.legend,.head{display:flex;align-items:center;justify-content:space-between}
+header{padding:16px 0;border-bottom:1px solid var(--ink)}
+.logo{gap:10px;letter-spacing:.18em;font-weight:800}
+.logo svg{width:31px;height:31px}
+header nav{gap:26px;font-size:14px;font-weight:600}
+.intro{align-items:end;gap:24px;padding:25px 0 19px}
+.intro p{font-size:clamp(15px,1.28vw,18px);max-width:680px;margin-top:9px;text-wrap:pretty}
+.cap,dt,th,.hint,.num{font:600 12px/1.4 var(--mono);letter-spacing:.065em;text-transform:uppercase}
+.cap,dt,th,.hint{color:var(--muted)}
+small,.minor{color:var(--muted);font:14px/1.45 system-ui,sans-serif}
+label.cap{display:block;margin-bottom:6px}
+.selector{flex:0 0 32%;min-width:240px}
+select{color:var(--ink);background:#fffdf7;border:1px solid #859c9c;min-height:45px;padding:8px 32px 8px 12px;max-width:100%;width:100%;font-size:16px;font-weight:600;text-overflow:ellipsis;border-radius:2px}
+.panorama{position:relative}
+.scene{display:block;width:100%;height:auto}
+.flags{position:absolute;inset:6% 1.7% auto;display:flex;justify-content:space-between;pointer-events:none}
+.flag{background:var(--paper);padding:9px 15px 10px 11px;gap:10px;border-left:4px solid var(--water);box-shadow:0 2px 9px #193b4b16}
+.flag.dry{border-color:var(--accent)}
+.flag .name{font-family:Georgia,serif;font-size:24px;letter-spacing:-.02em;line-height:1}
+.flag .label{display:block;font:600 13px/1.4 system-ui,sans-serif;margin-top:5px}
+.flag .drop{color:var(--water);height:33px;width:24px}
+.dry .drop{color:var(--accent)}
+.timeline{color:#fff;background:var(--dark);gap:20px;padding:9px 18px}
+.timeline .hint{color:#bad1d1}
+#rounds{display:flex;flex:auto;gap:4px}
+#rounds button{font-size:15px;font-weight:600;flex:1;border-radius:2px;min-height:41px;color:#c8dede}
+#rounds button[aria-pressed=true]{background:var(--amber);color:var(--dark)}
+#rounds button:hover{background:#23535e;color:white;text-decoration:none}
+.timeline :focus-visible{outline-color:#ffdab6}
+#note{line-height:1.4;font-size:15px;max-width:82ch;text-wrap:pretty}
+.note{display:flex;align-items:start;justify-content:space-between;gap:20px;padding:15px 0}
+#clock{flex:none;letter-spacing:.025em;padding-top:2px}
+.box{display:grid;grid-template-columns:1fr 1fr;column-gap:3.5%;padding-bottom:24px;min-width:0}
+.box>section{min-width:0}
+section{scroll-margin-top:1rem}
+.hline{margin-top:14px;gap:10px;align-items:baseline}
+.rail{height:11px;background:#f4d7c3;display:flex;margin:10px 0 8px;box-shadow:inset 0 0 0 1px #8c462522}
+.rail span{box-shadow:inset -1px 0 var(--paper)}
+.stock{background:#7b9083}.rain{background:#76babe}.pumped{background:#15636e}
+.metric{font:600 20px/1.25 var(--mono);white-space:nowrap;letter-spacing:-.025em}
+.positive{color:var(--water)}
+.negative{color:var(--accent)}
+.short{background:#f4d7c3}
+.legend{flex-wrap:wrap;justify-content:start;gap:6px 17px;font-size:13px;line-height:1.3;color:var(--muted)}
+.legend i{display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px}
+.rule{border-top:1px solid var(--rule);padding:15px 0 0}
+.head{border-top:2px solid var(--ink);gap:20px;padding:18px 0 6px}
+.head h2{flex-shrink:0}
+.head p{max-width:59ch;text-align:right}
+.shopName{display:flex;align-items:baseline;gap:12px}
+.shopName .cap{letter-spacing:.012em}
+.shop h3{font-size:32px}
+.shop h4{font:600 18px/1.35 system-ui,sans-serif;margin:12px 0 6px}
+.shop dl{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--rule);padding:9px 0;margin:15px 0}
+dt{font-size:11px;letter-spacing:.015em}
+dd{font:500 21px/1.4 var(--mono)}
+.text{font-size:15px;text-wrap:pretty}
+.flow{font-size:15px;margin-top:7px}
+details{border-top:1px solid var(--rule);margin-top:14px;font-size:15px}
+details summary{padding:12px 0}
+details p{margin-bottom:10px;max-width:86ch}
+details table+p{margin-top:8px}
+.schedule{max-width:600px;margin:16px 0}
+.schedule div{display:grid;grid-template-columns:76px repeat(4,1fr);gap:3px;margin-top:3px}
+.schedule span{font-size:14px}
+.schedule b,.schedule small{text-align:center;font:600 clamp(10px,2.6vw,13px)/1.9 var(--mono)}
+.schedule b{background:#d8e9e8;color:#11565b}
+.schedule .forge{background:#fae4cd;color:#8a371e}
+table{border-collapse:collapse;text-align:right;width:100%;font-size:15px}
+caption{text-align:left}
+td,th{padding:7px 8px;border-bottom:1px solid var(--rule)}
+th{font-size:11px;letter-spacing:.02em}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+td:last-child,th:last-child{padding-right:0}
+td:last-child{white-space:nowrap}
+td{font-family:var(--mono)}
+td:first-child{font-family:system-ui,sans-serif}
+.chosen{background:#e0eeea}
+.chosen td:first-child{padding-left:6px}
+#prices{padding-bottom:24px}
+#prices .head{padding-bottom:20px}
+.rates{display:grid;grid-template-columns:35% 1fr;gap:6%;align-items:start}
+.rates>div{min-width:0}
+.rates p{font-size:15px;text-wrap:pretty;margin-bottom:12px}
+.rates label{margin-top:20px}
+.rates select{width:100%}
+#priceFinding{margin:22px 0 0;padding:14px 0 0;border-top:1px solid var(--rule);font:22px/1.32 Georgia,serif;color:var(--water)}
+#prices .jump{display:block;color:var(--accent);text-align:left;font-size:15px;font-weight:650;min-height:39px}
+#showPrice{margin-top:7px}
+#matrix{border-collapse:separate;border-spacing:4px;table-layout:fixed}
+#matrix th,#matrix td{padding:0;border:none;text-align:center}
+#matrix thead th{font-size:13px}
+#matrix .cap{font-size:12px;padding-bottom:5px}
+#matrix tbody th{font-size:16px;color:var(--ink)}
+#matrix button{display:block;width:100%;min-height:44px;border-radius:2px;font:600 16px/1.2 var(--mono);color:var(--dark)}
+#matrix button[aria-pressed=true]{outline:2px solid #a33c18;outline-offset:1px}
+#matrix button:hover,#matrix button:focus-visible{box-shadow:inset 0 0 0 2px var(--amber);outline:2px solid var(--ink);outline-offset:1px;text-decoration:none}
+#matrix .heat0{background:#edf0e5}
+#matrix .heat1{background:#c5e0d8}
+#matrix .heat2{background:#83bfb8}
+#matrix .heat3{background:#327578;color:white}
+#matrix .heat4{background:#134958;color:white}
+#matrix.shortfall .heat1{background:#f8dfbf}
+#matrix.shortfall .heat2{background:#efaf71}
+#matrix.shortfall .heat3{background:#a74d27}
+#matrix.shortfall .heat4{background:#752d1d}
+#matrixHint{font-size:14px;margin:6px 0;text-align:center}
+#compare{padding-bottom:20px}
+#compare .cap{color:var(--accent)}
+#compare .head{padding-bottom:18px}
+#compare .minor{margin-top:9px}
+#book{font-size:16px}
+#book button{text-align:left;padding:5px 10px;font-weight:600;display:block;width:100%}
+#book td:first-child{min-width:18%}
+#book .chosen{background:#fae4cd}
+#book .chosen td:first-child{padding-left:0;color:var(--accent);box-shadow:inset 4px 0 var(--accent)}
+#book tr:hover{background:#e8efeb}
+#book tbody tr{cursor:pointer}
+#book th{font-size:12px}
+#summary{margin:12px 0 6px;font-size:18px}
+#pair{display:grid;grid-template-columns:32% 1fr;align-items:center;gap:3%;margin:18px 0 24px}
+#comparison{font-size:17px;text-wrap:pretty}
+#replay{display:inline-block;margin-top:8px;font-weight:650;color:var(--water)}
+#why,#evidence{border-top:1px solid var(--rule);margin:0}
+#why summary,#evidence summary{font-size:18px;padding:17px 0}
+#proof code{overflow-wrap:anywhere;display:block;font:14px/1.5 var(--mono);color:var(--water);margin-bottom:12px}
+#proof h4{margin:10px 0 4px}
+footer{border-top:1px solid var(--ink);padding:17px 0 31px;font-size:13px;color:var(--muted)}
+[hidden]{display:none!important}
+@media(max-width:980px){
+  .flag{padding:8px 10px}.flag .drop{display:none}.flag .name{font-size:21px}.flag .label{margin-top:3px}
+  .flags{top:4%}.timeline{gap:8px;padding:8px 12px}
+  .shopName{gap:8px}.shopName .cap{font-size:11px}
+  #book{font-size:15px}td,th{padding-inline:5px}
+  .head{align-items:start}.head p{max-width:44ch}
+  .rates{grid-template-columns:39% 1fr;gap:4%}
+  .rates select{font-size:15px}
+}
+@media(max-width:760px){
+  .intro{display:block;padding:17px 0 12px}
+  h1{font-size:clamp(38px,10vw,58px)}
+  .selector{display:flex;align-items:center;gap:12px;margin-top:14px}
+  .selector select{flex:auto;min-width:0}
+  .selector label{margin:0}
+  .flags{position:static;display:grid;grid-template-columns:1fr 1fr;box-shadow:none}
+  .flag{box-shadow:none;background:#ebefe8;padding:10px 9px}
+  .flag.dry{background:#f9e8d7}
+  .flag .label{font-size:12px;font-weight:500}
+  .timeline{display:block;padding:8px}
+  .timeline .hint{display:none}
+  #rounds button{font-size:15px}
+  #rounds .prefix{display:none}
+  .note{display:block;padding:11px 0}#note{font-size:14px}#clock{display:block;margin-top:5px}
+  .head{display:block;padding:14px 0 4px}
+  .head p{text-align:left;max-width:none;margin:7px 0}
+  .shopGrid{display:block;padding-bottom:10px}
+  .shop{border-top:1px solid var(--rule)}
+  .shopName .cap{font-size:12px}
+  .shop .metric{font-size:19px}
+  .shop h3{font-size:29px}
+  details{font-size:14px}
+  .water .hline{display:block;margin-top:6px}
+  .water .metric{display:block;margin-top:5px;font-size:17px}
+  .water .minor{font-size:13px}
+  .water h3{font-size:22px}
+  .water{padding-bottom:15px}
+  .legend{gap:4px 11px;font-size:12px}
+  .rates{display:block}
+  #prices .head{padding-bottom:6px}
+  .rates label{margin-top:12px}
+  #priceFinding{font-size:19px;margin-top:12px;padding-top:10px}
+  #prices .jump{min-height:43px}
+  #matrix{border-spacing:3px}
+  #matrix .cap{font-size:11px;letter-spacing:.02em}
+  #book th{font-size:10px;letter-spacing:0}
+  #book th,#book td{padding:5px 4px}
+  #book button{font-size:14px;padding:4px 6px}
+  #book{font-size:14px}
+  #book .optional{display:none}
+  #pair{display:block;margin-top:16px}
+  #comparison{margin-top:12px;font-size:15px}
+  #pair select{width:auto;min-width:16ch}
+  #summary{font-size:16px}
+}
+@media(max-width:480px){
+  .logo{font-size:14px;gap:7px}.logo svg{width:25px;height:25px}
+  header nav{gap:10px;font-size:13px}
+  header nav span{display:none}
+  #matrix button{font-size:14px}
+  #matrix thead th{font-size:11px}
+  header{padding:11px 0}
+  .scene{min-height:76px;object-fit:cover;background:#c8dedf}
+  .flag .name{font-size:19px}
+  .cap{font-size:11px}
+  .shopName .cap{font-size:10px}
+  .text,.flow{font-size:14px}
+  table{font-size:13px}th{font-size:10px}
+  td,th{padding:6px 3px}
+  .water h3{font-size:21px}
+  .water .minor{font-size:12px}
+  #book button{font-size:13px}
+}
+</style>
+</head>
+<body>
+<header id="mast">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 9 9 0H23L32 9V23L23 32H9L0 23ZM8 12V20L12 24H20L24 20V12Z"/><path d="M18 14H32V18H18Z" fill="#da7349"/></svg>
+    OATRIX
+  </div>
+  <nav aria-label="Page links"><a href="#prices" id="priceLink" hidden>Prices</a><a href="#compare">Compare<span> runs</span></a><a href="#evidence">Evidence</a></nav>
+</header>
+<main>
+  <div class="intro" id="season">
+    <div>
+      <h1>The Mill Towns<i>.</i></h1>
+      <p>Two towns need water. Bob and Dara compete to build pumps. Can a workshop earn more by adopting someone else’s invention?</p>
+    </div>
+    <div class="selector">
+      <label class="cap" for="scenario">Scenario</label>
+      <select id="scenario" aria-label="Scenario"></select>
+    </div>
+  </div>
+  <noscript>Enable JavaScript to explore this offline replay.</noscript>
+  <div class="panorama">
+<svg class="scene" viewBox="0 0 1200 248" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true">
+<defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#c8dedf"/><stop offset=".7" stop-color="#fbefd4"/></linearGradient>
+  <linearGradient id="river" x2="0" y2="1"><stop stop-color="#76afaf"/><stop offset="1" stop-color="#39838d"/></linearGradient>
+  <pattern id="window" width="13" height="19" patternUnits="userSpaceOnUse">
+    <path fill="#203c44" d="M2 2h8v13H2Z"/><path d="M2 7h8M6 2v13" stroke="#8b9b90" stroke-width=".75"/>
+  </pattern>
+  <pattern id="roof" width="5" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><rect width="5" height="7" fill="#264251"/><path d="M1 0v7" stroke="#44606a"/></pattern>
+  <pattern id="hills" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><rect width="1.5" height="6" fill="#34565b" opacity=".3"/></pattern>
+  <pattern id="trees" width="43" height="63" patternUnits="userSpaceOnUse"><path fill="#4d7473" d="M0 21 5 8l6 12L17 3l7 15 5-12 5 10 5-15 4 19v43H0Z"/></pattern>
+  <g id="tree"><path fill="#244851" d="M-13 1-6-9h-5l7-12h-4l7-15 7 15H3l7 12H6L13 1Z"/></g>
+  <g id="grove"><use xlink:href="#tree"/><use xlink:href="#tree" transform="translate(12) scale(.73)"/><use xlink:href="#tree" transform="translate(-17) scale(1.35)"/><use xlink:href="#tree" transform="translate(-31) scale(.87)"/></g>
+  <g id="cottage"><path fill="#ad5233" d="M16-18h7v-16h-7Z"/><path fill="#f0d9a9" d="M0 0v-16l13-12 13 12h34V0Z"/><path fill="#cb8060" d="M26-16h34V0H26Z"/><path fill="#234254" d="M-3-15 12-29h36l15 14H25L12-26 1-15Z"/><path stroke="#244851" stroke-width="5" d="M7-5v-7M17 0v-12m17 1v6m10-6v6m10-6v6"/></g>
+  <g id="mill">
+    <path d="M0 0v-53l16-16 18 16h82V0Z" fill="#e6bb87"/>
+    <path fill="#bf6040" d="M33-53h83V0H33Z"/>
+    <path fill="url(#roof)" d="M-4-52 16-72h87l17 20H31L16-67 1-52Z"/>
+    <path stroke="#173748" stroke-width="2" d="M0-52 16-70h87l15 18H32L16-68"/>
+    <path fill="url(#window)" d="M35-51h78v47H35Z"/>
+    <path d="M11 0v-18a6 6 0 0 1 12 0V0m-17-28v-15h7v15m6 0v-15h7v15" fill="#273f4b"/>
+    <circle cx="16" cy="-55" r="4" fill="#2b4654"/>
+    <path stroke="#86523c" stroke-width="2" d="M33-51v50m80-21H34"/>
+    <path stroke="#edc08b" stroke-width="2" d="M116-51H33"/>
+  </g>
+  <g id="stack">
+    <path d="M-7 0-4-95H5L9 0Z" fill="#ae4a2f"/><path d="M-7 0-4-95H0L-1 0Z" fill="#dc8056"/><path stroke="#294651" stroke-width="4" d="M-6-94H7M-6-89H7"/><path stroke="#f1d29a" stroke-width="3" d="M-4-74H6M-4-68H6"/>
+  </g>
+  <g id="tank">
+    <path stroke="#294752" stroke-width="4" d="M-19 0v-71M19 0v-71M-19-10l38-46M19-10l-38-46M-21-9h42M-21-53h42"/>
+    <path fill="#da7349" d="M-29-58v-37h58v37Z"/><path fill="#9e4934" d="M4-58v-37h25v37Z"/>
+    <path d="M-30-88h60m-60 19h60" stroke="#5a4541" stroke-width="2"/>
+    <path fill="#173747" d="M-34-94 0-111l34 17Z"/><path d="M-33-58h66" stroke="#173747" stroke-width="5"/>
+    <path d="M0-109v-20m25 125v-55m5 55v-55" stroke="#203d45" stroke-width="1.5"/>
+    <path fill="#b34c2d" d="M1-128h22l-6 5 6 4H1Z"/>
+  </g>
+  <g id="rail"><path d="M0 29V0h68v29h-7a27 24 0 0 0-54 0Z" fill="#b38b65"/><path d="M0 29V0h68v29h-7a27 24 0 0 0-54 0Z" fill="url(#hills)"/><path d="M4 29a30 27 0 0 1 60 0h-7a24 21 0 0 0-48 0Z" fill="#4d5756"/><path fill="#9a7454" d="M-7 29H8v31H-7Z"/><path d="M-9 29H9" stroke="#57534b" stroke-width="4"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h1200v248H0Z"/>
+<circle cx="624" cy="71" r="49" fill="#f2ad5f"/>
+<g fill="#fef6df" opacity=".85">
+  <path d="M97 90q13-12 51-11 20-18 66-6 23-6 40 9h67l19 8Zm370-44q9-6 37-6 19-13 38 0h14l13 6Zm268 22q16-8 35-7 24-22 60-6 17-4 37 5 56 1 76 8Z"/>
+  <path d="M437 31h101v2H437Zm143 53h123v2H580Zm62-26h89v2h-89Zm239 20h89v3h-89ZM363 91h58v2h-58Z"/>
+</g>
+<g stroke="#2f5360" stroke-width="1.65" fill="none">
+  <path d="M703 27q8-1 11 6 2-5 9-5m18 12q7-2 11 3 3-4 10-4m-85 12q6-1 8 4 3-4 8-4m-134 24q6-1 10 3 2-4 7-4"/>
+</g>
+<path fill="#abc6bc" d="M0 69 96 85 215 98 267 74 288 74 349 53 372 53 450 72 492 67 551 88 620 95 683 83 756 92 869 62 938 29l44 17 72-21 77 32 34-17 35 8v125H0Z"/>
+<path fill="#78a19a" d="M0 100 106 127 166 114 231 129 346 98 411 111 469 93 519 108 600 122 701 101 776 103 867 68 925 73 966 53 1043 80 1200 64v135H0Z"/>
+<path fill="url(#hills)" d="M0 100 106 127 166 114 231 129 346 98 411 111 469 93 519 108 600 122 701 101 776 103 867 68 925 73 966 53 1043 80 1200 64v135H0Z"/>
+<path fill="#518381" d="M0 125 147 134 214 125 323 151 427 124 500 138 593 142 656 130 711 126 805 111 871 102 915 98 1000 115 1200 83v130H0Z"/>
+<path fill="#829d84" d="M0 147 185 164 385 153 535 144h106l110 11 127 59H0Z"/>
+<g fill="#f4efdb">
+  <path d="M321 56C323 45 313 46 305 39c-6-6-14-5-28-9-14-5-24-8-49-4 35 0 27 13 58 16 17 2 13 10 26 14Z" opacity=".72"/>
+  <path d="M830 55q-1-15-26-18-27-20-62-18 34 8 45 21t34 15Z" opacity=".65"/>
+</g>
+<use xlink:href="#grove" transform="translate(534 142) scale(.4)"/><use xlink:href="#grove" transform="translate(480 140) scale(.6)"/>
+<g transform="translate(0 -9)">
+  <use xlink:href="#grove" transform="translate(622 155) scale(.44)"/><use xlink:href="#grove" transform="translate(704 139) scale(.53)"/>
+  <use xlink:href="#cottage" transform="translate(545 149) scale(.53)"/><use xlink:href="#cottage" transform="translate(574 149) scale(.46)"/>
+  <use xlink:href="#cottage" transform="translate(675 145) scale(.55)"/>
+</g>
+<path fill="#ede3b3" d="M0 181 298 177 405 158 607 143l52-2 161 20 132 46v41H0Z"/>
+<path fill="url(#river)" d="M605 142q-131 9 9 24c13 3 2 7-55 12-125 8-205 17-222 29L0 214v34h1200v-26l-338-7c-244-2-362-1-371-12-15-16 214-15 180-36-12-9-130-14-52-25Z"/>
+<path fill="#225965" d="M411 248q-16-9 66-10l723-10v20ZM0 214l332-7-86 15L0 229Z"/>
+<path d="M365 210h45m-84 9h97m7-4h43m106 10h169m-227-5h86m-152 22h185m26-11h60m-193-40h-55m104-9h35m-13-14h28m-16-14h14m214 72h93m-716 8h92m441-14h82m191 14h191" stroke="#ecf4de" stroke-width="1.7" fill="none" opacity=".7"/>
+<!-- Stone viaduct across the river. -->
+<g transform="translate(434 128)">
+  <use xlink:href="#rail"/><use xlink:href="#rail" x="68"/><use xlink:href="#rail" x="136"/><use xlink:href="#rail" x="204"/><use xlink:href="#rail" x="272"/>
+  <path d="M-8 1H345" stroke="#344850" stroke-width="6"/><path d="M-8-8H345" stroke="#344850" stroke-width="8" stroke-dasharray="2 5"/><path d="M-8-11H345" stroke="#344850" stroke-width="1.4"/>
+</g>
+<g fill="#193543">
+  <path d="M521 123v-14h28v7h6v7Zm35 0v-14h31v14Zm35 0v-14h31v14Zm35 0v-21h21v7h14v-8h5v8h7l8 14Z"/>
+  <path d="M630 105h8v6h-8Zm10 0h4v6h-4Z" fill="#ecd390"/>
+  <path d="M664 99q2-5-10-7T643 83l-27-4q29-1 41 8 13 4 7 12Z" fill="#fcf3d8"/>
+</g>
+<!-- Low industrial plain and workshops. -->
+<path d="M0 157 197 151 278 168 418 151 474 137l56 36-11 16-109 1-92 18L0 220Z" fill="#617c69"/>
+<use xlink:href="#grove" transform="translate(34 167) scale(1.45)"/>
+<use xlink:href="#grove" transform="translate(129 163) scale(.82)"/>
+<use xlink:href="#grove" transform="translate(234 156) scale(.78)"/>
+<use xlink:href="#grove" transform="translate(431 148) scale(.8)"/>
+<use xlink:href="#stack" transform="translate(319 167) scale(1.22)"/>
+<use xlink:href="#stack" transform="translate(341 171) scale(.94)"/>
+<use xlink:href="#mill" transform="translate(354 163) scale(.82)"/>
+<use xlink:href="#tank" transform="translate(206 184) scale(.79)"/>
+<use xlink:href="#mill" transform="translate(248 186) scale(1.22)"/>
+<use xlink:href="#cottage" transform="translate(95 186) scale(1.2)"/>
+<use xlink:href="#cottage" transform="translate(132 189) scale(1.1)"/>
+<use xlink:href="#cottage" transform="translate(393 182) scale(.9)"/>
+<use xlink:href="#cottage" transform="translate(25 189) scale(1.45)"/>
+<path fill="#214554" d="M0 189h225v-4h178v12L0 219Z"/><path fill="#bca16e" d="M0 188h230v-4h174v6l-404 11Z"/>
+<path stroke="#244d52" stroke-width="7" d="M38 196v27m63-25v23m78-27v29m32-24v19m66-26v21m64-26v22"/>
+<path fill="#345951" d="M0 229 177 226l102 22H0Z"/>
+<use xlink:href="#grove" transform="translate(10 232) scale(1.3)"/><use xlink:href="#grove" transform="translate(67 249)"/>
+<g stroke="#173d48" stroke-width="3" fill="none"><path d="M130 244v-18m0 16-12-20m15 19 10-15m64 20v-15m0 10-9-17m12 17 15-13m60 19v-10m0 5-8-17m10 18 12-13"/></g>
+<!-- Ridge above the eastern bank. -->
+<path d="M585 192 673 173 728 138 804 134 905 119 1065 90 1200 83V228L696 212Z" fill="#355d5d"/>
+<path d="M585 192 673 173 728 138 804 134 905 119 1065 90 1200 83V228L696 212Z" fill="url(#hills)"/>
+<path d="m704 162 28-20 125-11 172-29 171-18v79l-171 15-135 18-109 4-135-8-36-2Z" fill="#819575"/>
+<use xlink:href="#grove" transform="translate(745 141) scale(.74)"/><use xlink:href="#grove" transform="translate(921 124)"/>
+<use xlink:href="#grove" transform="translate(1166 120) scale(1.37)"/>
+<use xlink:href="#tank" transform="translate(997 133) scale(.57)"/>
+<use xlink:href="#stack" transform="translate(826 134) scale(.87)"/>
+<use xlink:href="#mill" transform="translate(770 144) scale(.92)"/>
+<g transform="translate(904 151) scale(.91)"><use xlink:href="#cottage" x="0"/><use xlink:href="#cottage" x="55"/><use xlink:href="#cottage" x="110"/><use xlink:href="#cottage" x="166"/></g>
+<g transform="translate(713 178) scale(.94)"><use xlink:href="#cottage" x="0"/><use xlink:href="#cottage" x="48"/><use xlink:href="#cottage" x="104"/></g>
+<use xlink:href="#grove" transform="translate(1080 189) scale(1.55)"/>
+<use xlink:href="#grove" transform="translate(939 189) scale(1.03)"/>
+<path d="M585 192h116l53-14h143l58-20 245-10v80l-496-13Z" fill="#536f5b"/>
+<use xlink:href="#mill" transform="translate(956 208) scale(.92)"/><use xlink:href="#mill" transform="translate(1082 210) scale(1.02)"/>
+<use xlink:href="#grove" transform="translate(1162 223) scale(1.4)"/><use xlink:href="#grove" transform="translate(897 208) scale(1.3)"/>
+<path fill="#203e45" d="M711 202 868 193 922 208h247l31-14v33l-502-12Z"/>
+<path stroke="#bd9c6f" stroke-width="4" d="M715 202 865 192 922 208h211" fill="none"/>
+<path d="M738 248 917 239l283-8v17Z" fill="#214754"/>
+</svg>
+    <div class="flags" id="flags"></div>
+  </div>
+  <div class="timeline">
+    <span class="hint">Replay</span>
+    <div id="rounds" role="group" aria-label="Choose a round"></div>
+  </div>
+  <div class="note">
+    <p id="note"></p>
+    <span class="cap" id="clock" aria-live="polite"></span>
+  </div>
+  <section class="rule" aria-label="Water used in this round">
+    <div class="legend">
+      <span><i class="stock"></i>Stored</span>
+      <span><i class="rain"></i>Rain</span>
+      <span><i class="pumped"></i>Pumps</span>
+      <span><i class="short"></i>Shortfall</span>
+    </div>
+    <div class="box water" id="water"></div>
+  </section>
+  <section>
+    <div class="head">
+      <h2>Inside the workshops</h2>
+      <p class="minor" id="learning"></p>
+    </div>
+    <div class="box shopGrid" id="shops"></div>
+  </section>
+  <section id="prices" hidden>
+    <div class="head">
+      <h2>Paying for water</h2>
+      <p class="minor">Each price pair runs for six rounds under the same rainfall. Select a result to replay it from round one.</p>
+    </div>
+    <div class="rates">
+      <div>
+        <p>The <strong>pump cap</strong> limits what a town offers for each pump. The <strong>water fee</strong> is extra. Both prices use minor U.</p>
+        <p>After collection, the town pays the workshop for each unit of this round’s shortfall covered by the new pumps. Refused deliveries, surplus water and next round’s output earn no fee.</p>
+        <p id="priceFinding"></p>
+        <button id="showPrice" type="button" class="jump"></button>
+        <button id="showFee" type="button" class="jump" hidden></button>
+        <label for="measure" class="cap">Show six-round totals</label>
+        <select id="measure">
+          <option value="shortage">Water shortfall</option>
+          <option value="spend">Town spending</option>
+          <option value="net">Workshop net cash</option>
+          <option value="sold">Pumps sold</option>
+        </select>
+      </div>
+      <div>
+        <table id="matrix" aria-describedby="matrixHint">
+          <thead>
+            <tr><th></th><th colspan="5" class="cap" scope="colgroup">Water fee per unit</th></tr>
+            <tr><th scope="col">Pump<br>cap</th><th scope="col">0</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th></tr>
+          </thead>
+          <tbody id="priceRows"></tbody>
+        </table>
+        <p id="matrixHint" class="minor" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+  <section id="compare">
+    <div class="head">
+      <h2>Across the season</h2>
+      <p class="minor">Choose a row to replay a different run. Each covers six rounds. Water shortfalls add up across both towns.</p>
+    </div>
+    <p id="summary"></p>
+    <div id="pair">
+      <div>
+        <label for="ref" class="cap">Compare this run with</label>
+        <select id="ref"></select>
+      </div>
+      <p id="comparison" aria-live="polite"></p>
+    </div>
+    <table id="book" aria-label="Results over all six rounds"></table>
+    <a id="replay" href="#season">↑ Replay the selected run</a>
+    <details>
+      <summary>Follow the money</summary>
+      <p>The table shows each participant’s final balance minus their starting balance, in minor U. Cash changes exclude the value of equipment, stock and water.</p>
+      <table id="cash" aria-label="Cash changes for two scenarios"></table>
+    </details>
+  </section>
+  <details id="why">
+    <summary>How do the towns and workshops decide?</summary>
+    <p>Each town looks at stored water, rain and the pumps still running. It aims to cover this round’s needs and keep two units in reserve. Each pump supplies four units now and four next round. A town can request up to three new pumps, subject to funds. Stores hold eight units. Surplus water spills.</p>
+    <p>Each workshop can reuse unsold stock. A new pump takes three ticks to extract its materials and three ticks to forge. A serial workshop waits for the forge to finish before starting again. Alice’s design prepares the next batch while the forge runs. That lets a workshop make three pumps in twelve ticks instead of two. Each owner who adopts the design pays once and uses a separate work permit.</p>
+    <figure class="schedule">
+      <figcaption>Alice’s schedule for three pumps</figcaption>
+      <div><span>Ticks</span><small>1–3</small><small>4–6</small><small>7–9</small><small>10–12</small></div>
+      <div><span>Pump 1</span><b>Gather</b><b class="forge">Forge</b></div>
+      <div><span>Pump 2</span><i></i><b>Gather</b><b class="forge">Forge</b></div>
+      <div><span>Pump 3</span><i></i><i></i><b>Gather</b><b class="forge">Forge</b></div>
+    </figure>
+    <p>Bob and Dara each estimate the chance of a town collecting an order. The model starts with odds of three to one in favour. It weighs cash gained on collection against possible loss on refusal, with extra weight on losses for a cautious owner. Only feasible bids enter the ranking. An owner can decline if none scores above zero. If both want the same contract, the larger delivery wins. Ties alternate priority and the other workshop can choose again.</p>
+    <p>Workshops use their cash first. Some scenarios let a town or bank cover a gap of up to eight minor U. The workshop then checks its loss limit. A deposit counts towards the price. If a town walks away, the workshop keeps the deposit and the stock. A successful sale repays the bank its advance plus one. The bank bears an unpaid advance.</p>
+    <p>Rain, water use and refusals are scenario assumptions. The results describe this simulated market. The participants use test identities and local probability models. The model holds no signing keys. One hundred minor U make one test unit, with no cash redemption.</p>
+    <p class="minor" id="policy"></p>
+  </details>
+  <details id="evidence">
+    <summary>Signed contracts and replay evidence</summary>
+    <p>Each signer used a test key. The generator checks these signatures and replays the lab history. This offline reader displays the results and cannot submit commands or establish independent agreement.</p>
+    <div id="proof"></div>
+  </details>
+</main>
+<footer>Oatrix · The Mill Towns · Offline experiment replay · All quantities and payments are simulated.</footer>
+<script>
+'use strict';
+const data = /*QUAY_DATA*/null;
+const get = id => document.getElementById(id);
+const scenario = get('scenario'), ref = get('ref');
+const names = {bob:'Bob',dara:'Dara',ridge:'Ridge',marsh:'Marsh',alice:'Alice',bank:'Bank',
+  host_a:'Provider A',host_b:'Provider B',treasury:'Treasury',reviewer:'Reviewer',founder:'Founder'};
+const fund = {cash:'Own cash',deposit:'Deposit',advance:'Bank',idle:'Idle'};
+const signed = n => n > 0 ? '+' + n : n < 0 ? '−' + (-n) : '0';
+const pct = n => Number((n / 100).toFixed(1)) + '%';
+const pumps = n => n === 1 ? '1 pump' : n + ' pumps';
+const unit = n => n === 1 ? '1 unit' : n + ' units';
+const spend = s => -s.net.marsh - s.net.ridge;
+const earnings = s => s.net.bob + s.net.dara;
+const esc = text => String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const total = values => values.reduce((a,b) => a+b,0);
+const button = (title, active) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = title;
+  b.setAttribute('aria-pressed', String(active));
+  return b;
+};
+let selected = 0, against = 0, turn = 0, customReference = false;
+const seasonRows = new Map(), priceButtons = new Map();
+
+function replayPrice(index) {
+  turn = 0;
+  load(index);
+  scenario.focus({preventScroll:true});
+  get('mast').scrollIntoView({block:'start'});
+}
+
+function colourPrices() {
+  const measures = {
+    shortage:['Water shortfall',s=>s.shortage,'units across both towns'],
+    spend:['Town spending',spend,'minor U paid by both towns, including water fees'],
+    net:['Workshop net cash',earnings,'minor U gained by Bob and Dara together'],
+    sold:['Pumps sold',s=>s.sold,'pumps collected by both towns']
+  };
+  const choice = get('measure').value;
+  const [label, read, units] = measures[choice];
+  const values = [...new Set([...priceButtons.keys()].map(i=>read(data.cases[i].summary)))].sort((a,b)=>a-b);
+  const lo = values[0], hi = values[values.length-1];
+  get('matrix').classList.toggle('shortfall',choice==='shortage');
+  get('matrix').setAttribute('aria-label',label + ' by pump price cap and water fee');
+  get('matrixHint').textContent = label + ' · ' + lo + ' to ' + hi + ' ' + units + '. Darker cells rank higher.';
+  for (const [i,cell] of priceButtons) {
+    const {summary:s,params:p} = data.cases[i], n = read(s);
+    const band = n===lo ? 0 : Math.ceil(4 * values.indexOf(n)/(values.length-1));
+    cell.className = 'heat' + band;
+    cell.textContent = n;
+    cell.setAttribute('aria-label','Replay pump cap ' + p.ceiling + ', water fee ' + p.service + '. ' + label + ' ' + n);
+    cell.title = 'Pump cap ' + p.ceiling + ' · Water fee ' + p.service + ' · ' + unit(s.shortage) +
+      ' short · Towns paid ' + spend(s) + ' · Workshops ' + signed(earnings(s)) + ' · ' + pumps(s.sold) + ' sold';
+  }
+}
+
+function buildPrices() {
+  const grid = [];
+  for (let cap=6; cap<=13; cap++) {
+    const row = [];
+    for (let fee=0; fee<=4; fee++) {
+      const key = cap===7 && fee===0 ? 'cheap' : 'tariff_' + cap + '_' + fee;
+      const index = data.cases.findIndex(c=>c.id===key && c.params.ceiling===cap && c.params.service===fee);
+      if (index<0) return; // A partial report still works as a regular scenario list.
+      row.push(index);
+    }
+    grid.push(row);
+  }
+  for (const row of grid) {
+    const tr = document.createElement('tr'), header = document.createElement('th');
+    header.scope = 'row';
+    header.textContent = data.cases[row[0]].params.ceiling;
+    tr.append(header);
+    for (const i of row) {
+      const td = document.createElement('td'), b = button('',false);
+      b.onclick = ()=>replayPrice(i);
+      td.append(b);
+      tr.append(td);
+      priceButtons.set(i,b);
+    }
+    get('priceRows').append(tr);
+  }
+  const ranked = grid.flat().sort((a,b)=>{
+    const x=data.cases[a].summary, y=data.cases[b].summary;
+    return x.shortage-y.shortage || spend(x)-spend(y);
+  });
+  const s = data.cases[ranked[0]].summary;
+  const complete = ranked.filter(i=>data.cases[i].summary.shortage===s.shortage);
+  const other = complete.find(i=>Boolean(data.cases[i].params.service)!==Boolean(data.cases[ranked[0]].params.service));
+  const result = s.shortage ? 'left the smallest shortfall of ' + unit(s.shortage) : 'met all water needs';
+  const minimum = i=>spend(data.cases[i].summary) + ' minor U ' + (data.cases[i].params.service ? 'with a water fee' : 'without a water fee');
+  get('priceFinding').textContent = complete.length + ' of ' + ranked.length + ' price pairs ' + result +
+    '. Among those pairs, the towns spent at least ' + minimum(ranked[0]) + (other===undefined ? '' : ' and ' + minimum(other)) + '.';
+  function shortcut(id,i) {
+    const p = data.cases[i].params;
+    get(id).textContent = 'Replay cap ' + p.ceiling + ' · ' + (p.service ? 'water fee ' + p.service : 'pump only') + ' ↑';
+    get(id).hidden = false;
+    get(id).onclick = ()=>replayPrice(i);
+  }
+  shortcut('showPrice',ranked[0]);
+  if (other!==undefined) shortcut('showFee',other);
+  get('measure').onchange = colourPrices;
+  colourPrices();
+  get('prices').hidden = get('priceLink').hidden = false;
+}
+
+function flags(town) {
+  const message = !town.request ? 'No request' : town.received + ' of ' + town.request + ' delivered';
+  return '<div class="flag' + (town.shortage ? ' dry' : '') + '">' +
+    '<svg class="drop" viewBox="0 0 24 33" aria-hidden="true"><path fill="currentColor" d="M12 1C8 9 1 15 1 21a11 11 0 0 0 22 0C23 15 16 9 12 1Z"/><path fill="none" stroke="#fbf8ef" stroke-width="2" d="M5 21q0 5 5 6"/></svg>' +
+    '<div><span class="name">' + names[town.id] + '</span><span class="label">' + message + '</span></div></div>';
+}
+
+function supply(t) {
+  const available = [t.start, t.rain, 4*(t.active+t.received)];
+  let remaining = t.need;
+  const bars = ['stock','rain','pumped'].map((colour,i) => {
+    const used = Math.min(available[i],remaining);
+    remaining -= used;
+    return used ? '<span class="' + colour + '" style="width:' + (100*used/t.need) + '%"></span>' : '';
+  }).join('');
+  const note = t.shortage ? unit(t.shortage) + ' short.' : t.end + ' stored.' + (t.spill ? ' ' + t.spill + ' spilled.' : '');
+  const status = t.request ? ' Offered ' + t.price + ' per pump.' : '';
+  return '<section><div class="hline"><h3>' + names[t.id] + '</h3><span class="metric ' +
+    (t.shortage ? 'negative' : 'positive') + '">' + (t.need-t.shortage) + ' / ' + t.need + ' water</span></div>' +
+    '<div class="rail" aria-hidden="true">' + bars + '</div><p class="minor">' +
+    t.start + ' stored + ' + t.rain + ' rain + ' + available[2] + ' from ' + pumps(t.active + t.received) +
+    '. <strong>' + note + '</strong>' + status + '</p></section>';
+}
+
+function explanation(shop, r) {
+  const reason = shop.reason.replace(/\bbob\b/g,'Bob').replace(/\bdara\b/g,'Dara');
+  if (shop.choice) return reason;
+  if (r.districts.every(d => !d.request)) return 'Neither town requested a pump, so there was nothing to bid for.';
+  if (shop.bids.length) return reason;
+  return 'No order met the workshop’s cost, time and risk limits.';
+}
+function experience(owner, run) {
+  const notes = [];
+  for (const d of ['marsh','ridge']) {
+    const prev = run.rounds.slice(0, turn).flatMap(r=>r.shops).filter(s=>s.id===owner && s.choice===d);
+    const honoured = prev.filter(s=>!s.defaulted).length;
+    const forecast = run.params.learning ? Math.floor(10000*(3+honoured)/(4+prev.length)) : 7500;
+    const record = prev.length ? honoured + ' of ' + prev.length + ' collected' : 'no prior orders';
+    notes.push(names[d] + ' ' + pct(forecast) + ' (' + record + ')');
+  }
+  return notes.join(' · ');
+}
+
+function shopView(s,r,run) {
+  const plan = r.contracts.find(c=>c.body.owner===s.id)?.body.plan;
+  const delta = s.end - s.start;
+  const status = s.choice ? names[s.choice] + (s.defaulted ?
+    ' declined ' + pumps(s.planned) : ' took ' + pumps(s.sold)) : 'Sat out this round';
+  const method = s.mode === 'idle' ? 'Idle' : (plan && !plan.make) ? 'From stock' :
+    s.mode === 'overlap' ? 'Overlapping jobs' : 'Serial jobs';
+  const source = s.funding==='advance' ? 'The bank advanced ' + s.advance + '. ' +
+    (s.defaulted ? 'The bank lost ' + s.advance + '.' : names[s.id] + ' repaid ' + s.repayment + '.') :
+    s.funding==='deposit' ? names[s.choice] + ' paid ' + s.advance + ' up front. ' +
+    (s.defaulted ? 'The workshop kept it.' : 'This counted towards the total.') :
+    s.funding==='cash' ? plan?.cost ? 'The workshop used its own funds.' : 'No new funding was needed.' : '';
+  const unavailable = !run.params.design || (run.params.access && !['both',s.id].includes(run.params.access));
+  const licence = s.adopted ? 'Paid Alice ' + s.fee + ' for her schedule.' :
+    s.mode==='overlap' ? 'Reused Alice’s schedule at no extra charge.' : s.owns ? 'Kept the design for later use.' :
+    unavailable ? 'Alice’s schedule was unavailable to ' + names[s.id] + '.' : '';
+  const detail = plan ? (plan.make ? 'Made ' + pumps(plan.make) + '. ' : '') +
+    (plan.held.length ? 'Used ' + pumps(plan.held.length) + ' from stock. ' : '') : '';
+  const bonus = plan?.bonus ? (s.defaulted ? 'The town paid none of the agreed water fee of ' + plan.bonus + ' minor U.' :
+    'The payment includes ' + plan.bonus + ' minor U for covering ' + unit(plan.bonus/run.params.service) +
+    ' of immediate water demand.') : '';
+  const exposure = plan ? '<p>On this order, ' + names[s.id] + ' stood to gain ' + plan.gain +
+    ' on collection or lose ' + plan.loss + ' on refusal.</p>' : '';
+  const want = s.bids.map(b => {
+    const active = b.customer===s.choice && b.mode===s.mode && b.units===s.planned && b.funding===s.funding;
+    return '<tr' + (active ? ' class="chosen"' : '') + '><td>' + names[b.customer] +
+      (active ? ' ✓' : '') + '</td><td>' + b.units + '</td><td>' + fund[b.funding] + '</td><td>' + pct(b.probability) +
+      '</td><td>' + (b.score/1000000).toFixed(2) + '</td></tr>';
+  }).join('');
+  const detailTable = want ? '<table><thead><tr><th>Town</th><th>Units</th><th>Funds</th><th>Chance</th><th>Score</th></tr></thead><tbody>' +
+    want + '</tbody></table><p class="minor">✓ marks the accepted bid. Scores weigh the cash gain against refusal risk. Only a positive score can win.</p>' : '<p>No eligible bids.</p>';
+  return '<section class="shop"><div class="hline"><div class="shopName"><h3>' + names[s.id] + '</h3><span class="cap">' +
+    method + '</span></div><span class="metric ' + (delta<0 ? 'negative' : 'positive') + '">' + signed(delta) + ' minor U</span></div>' +
+    '<h4>' + status + '</h4><p class="text">' + esc(explanation(s,r)) + '</p>' +
+    '<dl><div><dt>Start</dt><dd>' + s.start + '</dd></div><div><dt>Receipts</dt><dd>' +
+    s.paid + '</dd></div><div><dt>End</dt><dd>' + s.end + '</dd></div></dl>' +
+    '<p class="text">' + detail + source + ' ' + licence + ' ' + bonus + '</p>' +
+    '<p class="flow minor">Before bidding · ' + experience(s.id,run) + '</p>' +
+    '<details><summary>Inspect ' + names[s.id] + '’s bids</summary>' + exposure + detailTable + '</details></section>';
+}
+
+function evidence(run,r) {
+  const title = 'Round ' + r.round + ' · ' + esc(run.title);
+  const contracts = r.contracts.map(c=>{
+    const p = c.body.plan, signers = Object.keys(c.signatures);
+    const signatures = signers.map(name => esc(names[name] || name) +
+      '<code>' + esc(c.signatures[name]) + '</code>').join('');
+    return '<details><summary>' + names[c.body.owner] + ' → ' + names[p.customer] + ' · ' + pumps(p.units) +
+      ' · ' + signers.length + ' signatures</summary>' + signatures + '<h4>Signed terms</h4><code>' +
+      esc(JSON.stringify(c.body)) + '</code></details>';
+  }).join('');
+  get('proof').innerHTML = '<h4>' + title + '</h4>' + (contracts || '<p>No contract this round.</p>') +
+    '<h4>Round checkpoint</h4><code>' + esc(r.head) + '</code><h4>Final checkpoint · ' + run.sequence + ' entries</h4><code>' +
+    esc(run.head) + '</code><h4>Alice’s scheduling design</h4><code>' + esc(data.design.digest) +
+    '</code><h4>Original Waterworks trial</h4><code>' + esc(data.design.head) +
+    '</code><h4>Experiment report</h4><code>' + esc(data.digest) + '</code>';
+}
+
+function inspect(index) {
+  turn = index;
+  const run = data.cases[selected], r = run.rounds[turn];
+  const steps = get('rounds');
+  for (const [i,b] of Array.from(steps.children).entries()) b.setAttribute('aria-pressed',String(i===turn));
+  get('clock').textContent = 'Round ' + r.round + ' of ' + run.rounds.length + ' · Tick ' + r.tick;
+  get('flags').innerHTML = r.districts.map(flags).join('');
+  get('water').innerHTML = r.districts.map(supply).join('');
+  get('shops').innerHTML = r.shops.map(s=>shopView(s,r,run)).join('');
+  get('learning').textContent = run.params.learning ?
+    'Each owner starts at 3 to 1 in favour of collection and learns only from their own contracts.' :
+    'Learning is off. Each workshop keeps its initial 75% chance of collection.';
+  evidence(run,r);
+}
+
+function compare() {
+  const a = data.cases[selected], b = data.cases[against];
+  const left = a.summary, right = b.summary;
+  const table = Object.keys(left.net).filter(k=>left.net[k] || right.net[k]).map(k =>
+    '<tr><td>' + esc(names[k] || k) + '</td><td>' + signed(left.net[k]) + '</td><td>' +
+    signed(right.net[k]) + '</td></tr>').join('');
+  get('cash').innerHTML = '<thead><tr><th>Participant</th><th>Selected</th><th>Reference</th></tr></thead><tbody>' + table +
+    '<tr><td>Net change</td><td>' + signed(total(Object.values(left.net))) + '</td><td>' +
+    signed(total(Object.values(right.net))) + '</td></tr></tbody>';
+  const extra = left.sold-right.sold, missing = left.shortage-right.shortage;
+  const sales = extra === 0 ? 'sold the same number of pumps' :
+    'sold ' + Math.abs(extra) + (extra>0?' more':' fewer') + (Math.abs(extra)===1?' pump':' pumps');
+  const unmet = missing === 0 ? 'had the same water shortfall' :
+    (missing>0?'increased':'reduced') + ' the water shortfall by ' + unit(Math.abs(missing));
+  get('comparison').textContent = 'Compared with the reference, this run ' + sales + ' and ' + unmet + '.';
+  if (!extra && !missing) get('comparison').textContent = 'Both runs sold ' + pumps(left.sold) +
+    ' and left ' + unit(left.shortage) + ' of water demand unmet.';
+  const income = earnings(left) - earnings(right), cost = spend(left) - spend(right);
+  get('comparison').textContent += ' The workshops’ combined cash gain was ' + (income ?
+    Math.abs(income) + ' minor U ' + (income>0?'higher.':'lower.') : 'unchanged.');
+  get('comparison').textContent += ' The towns spent ' + (cost ?
+    Math.abs(cost) + ' minor U ' + (cost>0?'more.':'less.') : 'the same amount.');
+  get('summary').textContent = a.title + ' · The towns spent ' + spend(left) + ' minor U, including ' +
+    (left.waterFees ?? 0) + ' in water fees. Alice earned ' + left.fees + ' in design fees. The bank’s cash change was ' +
+    signed(left.net.bank) + '. The treasury collected ' + left.levy + '.';
+  get('replay').textContent='↑ Replay “' + a.title + '”';
+}
+function load(index) {
+  if (!customReference) {
+    const control = {towns:'serial',bobonly:'serial',daraonly:'serial',prepay:'tight',bridge:'tight',
+      lostdeposit:'badloan',badloan:'lostdeposit',learn:'frozen',frozen:'learn',thin:'thinfixed',thinfixed:'thin'};
+    const {id,params:p} = data.cases[index];
+    const paired = /^(drought|refused|credit)[01]$/.test(id) ? id.slice(0,-1) + (p.service ? '0':'1') :
+      priceButtons.has(index) && p.service ? (p.ceiling===7 ? 'cheap' : 'tariff_' + p.ceiling + '_0') : 'towns';
+    const match = data.cases.findIndex(c=>c.id===(control[id] || paired));
+    against = match<0 || match===index ? (index+1)%data.cases.length : match;
+  } else if (index===against) against=selected;
+  selected=index;
+  scenario.selectedIndex=index;
+  const run = data.cases[selected], p=run.params;
+  get('note').textContent = run.note;
+  get('policy').textContent = 'Bob’s caution setting is ' + p.bob + ' out of 100 and Dara’s is ' + p.dara +
+    '. The loss limit is ' + p.maxLoss + ' per contract and the maximum price is ' + p.ceiling + ' per pump.' +
+    (p.service ? ' Each unit of current need met by the new pumps earns an extra ' + p.service + ' minor U.' : '');
+  const steps = run.rounds.map((r,i) => {
+    const b=button('Round ' + r.round, false);
+    b.setAttribute('aria-label','Round ' + r.round);
+    b.innerHTML='<span class="prefix">Round </span>'+r.round;
+    b.onclick = () => inspect(i);
+    return b;
+  });
+  get('rounds').replaceChildren(...steps);
+  const targets = data.cases.map((c,i) => new Option(c.title,i)).filter((c,i)=>i!==selected);
+  ref.replaceChildren(...targets);
+  ref.value=String(against);
+  get('pair').hidden=targets.length===0;
+  for (const [i,row] of seasonRows) {
+    row.classList.toggle('chosen',i===selected);
+    row.querySelector('button').setAttribute('aria-pressed',String(i===selected));
+  }
+  for (const [i,b] of priceButtons) b.setAttribute('aria-pressed',String(i===selected));
+  inspect(Math.min(turn,run.rounds.length-1));
+  compare();
+}
+
+if (data && data.cases.length) {
+  selected = Math.max(0,data.cases.findIndex(c=>c.id==='towns'));
+  scenario.replaceChildren(...data.cases.map((c,i)=>new Option(c.title,i)));
+  scenario.onchange=()=>load(scenario.selectedIndex);
+  ref.onchange=()=>{customReference=true;against=Number(ref.value);compare()};
+  buildPrices();
+  get('book').innerHTML='<thead><tr><th>Scenario</th><th class="optional">Requested</th><th>Sold</th><th>Shortfall</th>' +
+    '<th>Adopters</th><th class="optional">Refusals</th><th class="optional">Bob</th><th class="optional">Dara</th></tr></thead><tbody id="entries"></tbody>';
+  for (const [i,c] of data.cases.entries()) {
+    if (priceButtons.has(i)) continue;
+    const row=document.createElement('tr'), label=document.createElement('td'), s=c.summary;
+    const btn=button(c.title,i===selected);
+    label.append(btn);
+    row.append(label);
+    for (const [k,n] of [s.orders,s.sold,s.shortage,s.adopters,s.defaults,signed(s.net.bob),signed(s.net.dara)].entries()) {
+      const cell=document.createElement('td');
+      cell.textContent=n;
+      if (k===0 || k>3) cell.className='optional';
+      row.append(cell);
+    }
+    row.onclick=()=>load(i);
+    seasonRows.set(i,row);
+    get('entries').append(row);
+  }
+  load(selected);
+} else get('note').textContent='Open the built experiment to load the recorded runs.';
+</script>
+</body>
+</html>

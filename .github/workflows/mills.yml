@@ -1,0 +1,74 @@
+name: mill-exchange
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: mills-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  issue:
+    outputs:
+      packet: ${{ steps.exchange.outputs.packet }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - id: exchange
+        run: node scripts/quay-exchange.mjs issue
+  bob:
+    needs: [issue]
+    outputs:
+      packet: ${{ steps.exchange.outputs.packet }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - id: exchange
+        env:
+          OFFER: ${{ needs.issue.outputs.packet }}
+        run: node scripts/quay-exchange.mjs bob
+  dara:
+    needs: [issue]
+    outputs:
+      packet: ${{ steps.exchange.outputs.packet }}
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - id: exchange
+        env:
+          OFFER: ${{ needs.issue.outputs.packet }}
+        run: node scripts/quay-exchange.mjs dara
+  settle:
+    needs: [issue, bob, dara]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - id: exchange
+        env:
+          OFFER: ${{ needs.issue.outputs.packet }}
+          BOB: ${{ needs.bob.outputs.packet }}
+          DARA: ${{ needs.dara.outputs.packet }}
+        run: node scripts/quay-exchange.mjs settle

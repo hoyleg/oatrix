@@ -1,0 +1,14 @@
+{
+  "weather": "seasonal",
+  "funding": "advance",
+  "cash": 12,
+  "access": "both",
+  "design": true,
+  "learning": true,
+  "refusal": "first",
+  "bob": 20,
+  "dara": 55,
+  "ceiling": 24,
+  "service": 0,
+  "maxLoss": 24
+}

@@ -1,3 +1,5 @@
+import { renderMills } from './mills.mjs';
+import { townSuite } from '../experiments/quay-cases.mjs';
 import { suite } from '../experiments/works-cases.mjs';
 import { renderWorks } from './waterworks.mjs';
 import { cp, mkdir, writeFile } from 'node:fs/promises';
@@ -11,4 +13,7 @@ await writeFile('dist/sweeps.json', JSON.stringify(runSuite(await readJSONFile('
 const works = suite();
 await writeFile('dist/waterworks.html', await renderWorks(works));
 console.log('Waterworks case digest:', works.digest);
+const markets = townSuite();
+await writeFile('dist/mill-towns.html', await renderMills(markets));
+console.log('Mill Towns case digest:', markets.digest);
 console.log('Static, read-only experiment console exported to dist/. No wallet, server keys or paid API access included.');
