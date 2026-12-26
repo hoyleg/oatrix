@@ -1,0 +1,14 @@
+{
+  "ceiling": 13,
+  "service": 0,
+  "strategy": "plan",
+  "fixed": 18,
+  "repair": 22,
+  "rebuild": 46,
+  "life": 10,
+  "buyback": true,
+  "returnPrice": 1,
+  "partial": false,
+  "wait": true,
+  "shock": "rain"
+}

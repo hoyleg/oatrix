@@ -1,3 +1,5 @@
+import { renderValley } from './valley.mjs';
+import { valleySuite } from '../experiments/valley-cases.mjs';
 import { renderMills } from './mills.mjs';
 import { townSuite } from '../experiments/quay-cases.mjs';
 import { suite } from '../experiments/works-cases.mjs';
@@ -16,4 +18,7 @@ console.log('Waterworks case digest:', works.digest);
 const markets = townSuite();
 await writeFile('dist/mill-towns.html', await renderMills(markets));
 console.log('Mill Towns case digest:', markets.digest);
+const valley = valleySuite();
+await writeFile('dist/valley.html', await renderValley(valley));
+console.log('Valley case digest:', valley.digest);
 console.log('Static, read-only experiment console exported to dist/. No wallet, server keys or paid API access included.');

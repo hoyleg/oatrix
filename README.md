@@ -1,5 +1,11 @@
 # Oatrix
 
+## The Valley Ledger · P0.10 review candidate
+
+Follow Bob and Dara through four seasons of repairs, replacement, recovery and business closure. With a pump cap of 13, both workshops stay open and use 132 fresh ore. Buying back spent pumps keeps deliveries unchanged and cuts that figure to 16.
+
+Run `npm run valley` with Node **22.16.0+**, open `.oatrix/valley/index.html`, then try a rebuild quote of 58 in season two. `npm run valley:verify` reproduces the evidence. [Experiments and results](docs/valley.md) · [Continue a SQLite book](docs/valley-book.md) · [Cross-machine relay](docs/valley-relay.md). Stacked on the Mill Towns draft.
+
 ## The Mill Towns · P0.9 review candidate
 
 Two workshops can buy the same invention, decline orders, learn from refused collections and trade under separate spending limits. Two towns change their orders as water arrives. In the ordinary season both workshops adopt, the water shortfall falls from seven to zero, and both workshops earn less than when neither has access.
