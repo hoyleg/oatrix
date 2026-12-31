@@ -2,7 +2,9 @@
 
 ## Mission and boundaries
 
-Build Oatrix incrementally as an industrial shared-reality laboratory. Preserve the confirmed decisions in `docs/decisions.md`; the eventual dominant use case is OPEN. Do not quietly turn the project into a token sale, generic content-generation farm or an autonomous government.
+Build Oatrix as a common operating system for independently created virtual worlds. Preserve the [confirmed decisions](docs/decisions.md) and follow the [world roadmap](docs/roadmap.md). Each significant addition must enable a concrete experience in one world or demonstrate useful cooperation between worlds. Name the experience and the test in the issue or PR.
+
+The [universe and realm rules](docs/connected-worlds.md) govern new designs. Keep shared scarcity and ownership at universe level. An open realm admits only a locally presented avatar by default. Worn gear also needs an explicit destination rule. The dominant use case remains open. Keep the lab free of token sales, generic content-generation farms and autonomous government.
 
 Work directly on a bounded issue/PR. Do not launch OpenClaw, Hermes, cloud coding agents, recurring jobs, paid models or extra agent swarms without explicit authorisation. No background monitoring, token-consuming schedules or service purchases are part of this bootstrap.
 
