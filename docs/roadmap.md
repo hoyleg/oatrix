@@ -2,7 +2,7 @@
 
 ## Connected worlds priorities
 
-Adopted 31 December 2026. Each significant addition must improve a concrete world experience or prove that two worlds can cooperate. [ADR-009](decisions.md#adr-009--universe-economy-and-realm-admission) defines the scope of shared assets and realm admission. The following stages are in priority order. Only the [read-only examples](connected-worlds.md) are implemented in this track.
+Adopted 31 December 2026. Each significant addition must improve a concrete world experience or prove that two worlds can cooperate. [ADR-009](decisions.md#adr-009--universe-economy-and-realm-admission) defines the scope of shared assets and realm admission. The following stages are in priority order. The [entry previews](connected-worlds.md) and a separate [neighbourhood experiment](neighbourhood.md) exercise parts of the design.
 
 | Stage | Deliverable | What would justify continuing |
 |---|---|---|
@@ -14,6 +14,12 @@ Adopted 31 December 2026. Each significant addition must improve a concrete worl
 | 6. Wider federation | A third developer integrates a different world using published examples. | Test version differences, duplicate orders, a disappeared provider and refusal without data loss. Require evidence of reuse before generalising. |
 
 The first game is a proving ground. Keep rendering, physics and immediate combat inside each game. Test persistent results against the common rules. Prioritise a demonstrable need before adding infrastructure. The original foundation and review work below remains applicable. It does not require a ledger deployment before the game prototype.
+
+### Parallel test of hosting and world accounts
+
+The local neighbourhood runs on two processes. Next test losing the controller as well as a node. Recover the latest acknowledged room on a replacement process, reject an older save and ensure recovery cannot restore spent money, duplicate a gift or undo a withdrawal of sharing permission. Keep this separate from the first pump and colony gameplay experiment.
+
+Before broadening settlement, measure conflicts between independent signed transfers. Current intents pin the entire journal head. Preserve the reviewed checks until a separately reviewed design can isolate unrelated writes while still rejecting stale approvals, overspending and replay.
 
 This roadmap schedules no work and authorises no service purchases, public distribution or changes to live economic rules.
 

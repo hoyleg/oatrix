@@ -10,6 +10,8 @@ Updated 31 December 2026. The latest founder decisions override conflicting reco
 | Storage may be separately contracted or self-managed | Online replication, offline cold backups and deliberate risk of real loss are legitimate choices. |
 | Oatrix is a common operating system for independently created virtual worlds | Each major change should support a meaningful world experience or a useful interaction between worlds. The first game tests industrial construction. The eventual dominant use remains open. |
 | Shared scarcity and ownership belong to the universe | Realms can restrict access by category and activity. Prices and demand can differ locally. See ADR-009. |
+| Worlds can hold and give away currency. They cannot issue it. | A world chooses the recipient and spends its own balance. The intended fiat purchase route sources existing units from a seller. |
+| Creations stay in their world by default | A destination may recognise an approved creation visually or audibly. The destination separately chooses any local gameplay ability. See ADR-010. |
 | Bounded deterministic experiments are valid | A non-chain laboratory can test rules before constructing expensive infrastructure. |
 | Leases follow agreed terms; freehold implies durable ownership | Never silently apply lease expiry to freehold title. Separate renewable public placement from title. |
 | Dormant deployments may relinquish placement without destroying the creation | A returning owner reasserts at a presently available, newly agreed location; no automatic eviction of a successor. |
@@ -74,6 +76,16 @@ No software licence has been chosen on the founder's behalf. Public visibility i
 
 For an admitted visitor, default to avatar continuity with a local representation. Require explicit destination permission for worn equipment as well as carried goods. Recognising a design, displaying an appearance, using an ability, acquiring property and spending money are separate decisions. A refusal preserves title and leaves the goods where they were.
 
-[Connected worlds](connected-worlds.md) gives the acceptance cases. The [roadmap](roadmap.md) puts playable experiences and independent interoperability tests first. The lab examples are read-only. This decision makes no change to active journal rules, production issuance, convertibility, rights to real assets or deployment.
+[Connected worlds](connected-worlds.md) gives the acceptance cases. The [roadmap](roadmap.md) puts playable experiences and independent interoperability tests first. The original entry and trade previews are read-only.
+
+## ADR-010 — World accounts, local creations and replaceable hosts
+
+**Adopted design, 31 December 2026.** A world can earn, buy, hold and give away existing units. Its authorised controller chooses recipients. Running the simulation grants no access to its account or a visitor's funds. A local event may motivate a gift. It cannot issue money, charge a shared fund or establish a result in a different game.
+
+The intended fiat exchange lets an operator replenish a world from a seller's available balance. The lab exercises only the signed transfer of existing test units. Pricing, liquidity, actual payments, cash redemption and production issuance remain separate decisions. Buying currency grants no power to create shared minerals.
+
+Ordinary creations remain local. Recognition requires a willing owner, permission at origin and explicit destination rules. A destination can provide its own appearance, sound or gameplay effect independently. The original item and its contents stay home. Functional imports, economic rights and ownership transfers each require their own approval.
+
+A node may run many instances. A world can move between nodes and can span several nodes. Host changes convey no title, spending rights or validator role. Keep local simulation running during a settlement outage and suspend any operation that needs a shared commitment. The [neighbourhood experiment](neighbourhood.md) exercises these boundaries with one trusted controller. Existing journal rules and deployments are unchanged.
 
 Primary technical and legal references are in [sources](sources.md). Their capabilities do not certify this implementation.

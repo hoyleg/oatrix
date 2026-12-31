@@ -6,6 +6,8 @@ Oatrix aims to be a common operating system for independently created virtual wo
 
 The [connected worlds design](docs/connected-worlds.md) and [roadmap](docs/roadmap.md) start with reusable components, a small offline strategy game and an independently built engineering workshop. These are planned experiments. Run `node --test test/realm-entry.test.mjs` for the read-only entry and trade examples.
 
+Try the [neighbourhood](docs/neighbourhood.md) with `node scripts/neighbourhood.mjs --play`, or omit `--play` for a guided run. Take one cloak through three houses, give a resident a funded reward and switch off a hosting node. This terminal experiment runs separately from the web console.
+
 This repository contains a **working, bounded deterministic lab**, not a deployed blockchain or a production economy. It tests principles before spending money on inference, hosting or complex consensus infrastructure.
 
 ## Run it

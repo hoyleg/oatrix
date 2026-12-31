@@ -4,7 +4,7 @@
 
 This repository baseline incorporates the latest founder decisions into the previous *A Shared Reality* green-paper discussion. It is not a production prospectus, final constitution, land offer or claim of independent security review. Confirmed decisions and proposed implementation choices are separated in `decisions.md`.
 
-> **31 December 2026 update.** [ADR-009](decisions.md#adr-009--universe-economy-and-realm-admission) and the [connected worlds roadmap](roadmap.md) refine the original industrial brief. The common operating system spans independently created worlds. The first game is a test of that purpose. This September paper records the earlier baseline.
+> **31 December 2026 update.** [ADR-009](decisions.md#adr-009--universe-economy-and-realm-admission), [ADR-010](decisions.md#adr-010--world-accounts-local-creations-and-replaceable-hosts) and the [connected worlds roadmap](roadmap.md) refine the original industrial brief. The common operating system spans independently created worlds. The first game is a test of that purpose. The [neighbourhood](neighbourhood.md) tests world-funded gifts, local creations and hosting. This September paper records the earlier baseline.
 
 ## 1. The proposition
 
