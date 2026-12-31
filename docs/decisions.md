@@ -1,6 +1,6 @@
 # Confirmed decisions and architecture records
 
-Status date: 13 September 2026. The latest founder decisions override conflicting recommendations in the earlier green papers. Proposed engineering choices below do not silently settle production policy.
+Updated 31 December 2026. The latest founder decisions override conflicting recommendations in the earlier green papers. Proposed engineering choices below do not silently settle production policy.
 
 ## Confirmed by the founder
 
@@ -8,7 +8,8 @@ Status date: 13 September 2026. The latest founder decisions override conflictin
 |---|---|
 | Participants may use any compatible host | Identity, keys, citizenship and ownership do not belong to a node; a host can still refuse to provide its own service. |
 | Storage may be separately contracted or self-managed | Online replication, offline cold backups and deliberate risk of real loss are legitimate choices. |
-| Eventual use case is unknown | Start with a creation environment grounded in industrial inputs/capacity, not a forced software-market business model. |
+| Oatrix is a common operating system for independently created virtual worlds | Each major change should support a meaningful world experience or a useful interaction between worlds. The first game tests industrial construction. The eventual dominant use remains open. |
+| Shared scarcity and ownership belong to the universe | Realms can restrict access by category and activity. Prices and demand can differ locally. See ADR-009. |
 | Bounded deterministic experiments are valid | A non-chain laboratory can test rules before constructing expensive infrastructure. |
 | Leases follow agreed terms; freehold implies durable ownership | Never silently apply lease expiry to freehold title. Separate renewable public placement from title. |
 | Dormant deployments may relinquish placement without destroying the creation | A returning owner reasserts at a presently available, newly agreed location; no automatic eviction of a successor. |
@@ -66,5 +67,13 @@ Separate direct prepayment, escrow, delivery acceptance, unused balances and opt
 ## ADR-008 — Source openness and production commitments remain decisions
 
 No software licence has been chosen on the founder's behalf. Public visibility is not described as open-source licensing. Do not lock in irreversible monetary promises, external deployments, validator economics or property sales during this test bed.
+
+## ADR-009 — Universe economy and realm admission
+
+**Adopted design, 31 December 2026.** Each economic universe has one authoritative account of shared supply, ownership and commitments across its member realms. A realm may issue local objects but cannot declare them universally scarce. Every shared transaction must obey the universe rules and the applicable realm policies. Local markets may limit trade even when a shipment is legitimate.
+
+For an admitted visitor, default to avatar continuity with a local representation. Require explicit destination permission for worn equipment as well as carried goods. Recognising a design, displaying an appearance, using an ability, acquiring property and spending money are separate decisions. A refusal preserves title and leaves the goods where they were.
+
+[Connected worlds](connected-worlds.md) gives the acceptance cases. The [roadmap](roadmap.md) puts playable experiences and independent interoperability tests first. The lab examples are read-only. This decision makes no change to active journal rules, production issuance, convertibility, rights to real assets or deployment.
 
 Primary technical and legal references are in [sources](sources.md). Their capabilities do not certify this implementation.

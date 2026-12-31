@@ -1,6 +1,21 @@
 # Bounded implementation backlog
 
-This is an ordered set of work packages, not a promise of background execution. The founder has authorised the current repository bootstrap; no paid hosting, model spend or public token distribution is implied.
+## Connected worlds priorities
+
+Adopted 31 December 2026. Each significant addition must improve a concrete world experience or prove that two worlds can cooperate. [ADR-009](decisions.md#adr-009--universe-economy-and-realm-admission) defines the scope of shared assets and realm admission. The following stages are in priority order. Only the [read-only examples](connected-worlds.md) are implemented in this track.
+
+| Stage | Deliverable | What would justify continuing |
+|---|---|---|
+| 1. Recursive manufacturing | Build a coolant pump from parts, install it in a ship, then remove it to save a colony. | The pump has one location and owner. Removal disables the drive. Cancellation, damage, repair, sale, salvage and replay cannot duplicate parts, raw stock, capacity or money. |
+| 2. Offline strategy game | Start with five systems, one rival, abstract combat and twelve turns. Aim for a complete campaign in about 25 minutes. Automate routine orders with bounded budgets and human takeover. | Compare matched scenarios using interchangeable parts and generic industrial points. Look for improvised solutions and voluntary replay. Simplify if parts mainly add clicks. Test transport time and recovery losses so salvage cannot make supply lines irrelevant. |
+| 3. Independent workshop | Publish a design brief and a versioned exchange format. A separately built workshop returns a solution without private code or a shared database. | The game validates units, power and performance using its own rules, builds from local stock and explains a refusal. Keep the campaign playable without the workshop. Measure how much help the implementer needed. |
+| 4. Social realm | Residents meet, inspect a design and commission a refit. Exercise avatar-only entry and category rules in a second setting. | A local alias, consent, blocking and realm permissions work. A vote or visit grants no authority to spend. A closed or absent realm leaves the campaign playable. |
+| 5. Steam playtest | Test a self-contained game with optional design exchange. Keep token issuance and exchange outside the product. | Players choose to return and seek more designs without an artificial reward. Evaluate game appeal and demand for connections independently. |
+| 6. Wider federation | A third developer integrates a different world using published examples. | Test version differences, duplicate orders, a disappeared provider and refusal without data loss. Require evidence of reuse before generalising. |
+
+The first game is a proving ground. Keep rendering, physics and immediate combat inside each game. Test persistent results against the common rules. Prioritise a demonstrable need before adding infrastructure. The original foundation and review work below remains applicable. It does not require a ledger deployment before the game prototype.
+
+This roadmap schedules no work and authorises no service purchases, public distribution or changes to live economic rules.
 
 ## P0 — executable foundations (this bootstrap)
 

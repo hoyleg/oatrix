@@ -2,7 +2,9 @@
 
 **Creation has inputs. Ownership outlives a host.**
 
-Oatrix is an experiment in an industrial shared reality: participants contribute work, resources, tools or infrastructure; creation has a cost; useful outputs can earn rewards. Its eventual purpose is deliberately open. A software-building commons, an industrial simulation and a creative world are possibilities, not predetermined demand.
+Oatrix aims to be a common operating system for independently created virtual worlds. A universe accounts for shared resources and ownership. Each realm decides what visitors can bring, display, use and trade. The default for an admitted visitor is a locally presented avatar with no imported equipment or powers.
+
+The [connected worlds design](docs/connected-worlds.md) and [roadmap](docs/roadmap.md) start with reusable components, a small offline strategy game and an independently built engineering workshop. These are planned experiments. Run `node --test test/realm-entry.test.mjs` for the read-only entry and trade examples.
 
 This repository contains a **working, bounded deterministic lab**, not a deployed blockchain or a production economy. It tests principles before spending money on inference, hosting or complex consensus infrastructure.
 

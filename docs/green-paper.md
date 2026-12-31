@@ -4,6 +4,8 @@
 
 This repository baseline incorporates the latest founder decisions into the previous *A Shared Reality* green-paper discussion. It is not a production prospectus, final constitution, land offer or claim of independent security review. Confirmed decisions and proposed implementation choices are separated in `decisions.md`.
 
+> **31 December 2026 update.** [ADR-009](decisions.md#adr-009--universe-economy-and-realm-admission) and the [connected worlds roadmap](roadmap.md) refine the original industrial brief. The common operating system spans independently created worlds. The first game is a test of that purpose. This September paper records the earlier baseline.
+
 ## 1. The proposition
 
 A shared world can begin before immersive hardware or mass human interest. People and their agents can create tools, machines, places and institutions under common rules. Humans can observe through a small web interface, interact through an API, or eventually take direct control of a resident through richer clients.
