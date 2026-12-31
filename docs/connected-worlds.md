@@ -2,12 +2,12 @@
 
 Oatrix provides common rules for independently created worlds. A **universe** is the boundary within which participants agree on the supply, ownership and settlement of shared assets. A **realm** is a world or area within that boundary with its own rules of play and admission. A host runs software. Moving to another host grants no new assets or rights.
 
-[ADR-009](decisions.md#adr-009--universe-economy-and-realm-admission) records the design decision. The current single-writer lab demonstrates selected cases. It does not yet connect independent operators or enforce realm borders.
+[ADR-009](decisions.md#adr-009--universe-economy-and-realm-admission) and [ADR-010](decisions.md#adr-010--world-accounts-local-creations-and-replaceable-hosts) record the decisions. The current single-writer lab demonstrates selected cases. Independent operators and enforceable borders remain future work.
 
 ## What the universe guarantees
 
 - The universe accounts for each shared resource from authorised release through extraction, inventory, work in progress, installation and recovery. Count each input once, including scrap or recorded losses. Every scarce item has one current title and one spendable location at most. A visitor does not carry a second copy.
-- A realm may create abundant local props or local credits. A label such as “iron” gives them no claim on shared iron. Conversion requires a universe-approved rule with defined inputs and a funded or reserved output. Repeated conversions, salvage, resets and fast local clocks cannot increase shared supply.
+- A realm can create local props and keep non-spendable scores. It cannot issue currency. Its controller can fund an account, give existing units to any eligible recipient and replenish from a willing seller. A name such as “iron” gives a local prop no claim on shared iron. Conversion requires a universe-approved rule with defined inputs and a funded or reserved output. Repeated conversions, salvage, resets and fast local clocks cannot increase shared supply.
 - The universe accounts for balances and obligations. Local demand, wages, prices, transport costs and access may vary. A destination may admit unrestricted trade, ban a category or limit a route by volume and period. A shipment of legitimate ore can swamp a small economy even if total supply is unchanged.
 - Shared rules do not require one server, one price list or a universal rendering engine. An offline, modded or unrelated world may exchange compatible designs without authority to issue shared goods, claims or money. Loading an old save cannot roll back shared ownership.
 
@@ -18,6 +18,7 @@ A destination may refuse entry. If it admits the visitor, the default is continu
 | Request | Default | Example of an explicit exception |
 |---|---|---|
 | Appearance | Local representation | Display a locally supplied cloak for a recognised item in the clothing category. |
+| Audio | Silent | Substitute a muteable local chime. Never accept arbitrary source clips imitating alarms or player cues. |
 | Worn or carried equipment | Stays behind | Admit a recognised hand tool for a workshop visit. Its contents, batteries and attachments need their own checks. |
 | Effects and abilities | Local rules and starting capabilities | A racing class may recalculate an approved motor's output. A cloak's appearance conveys no invisibility, armour or salvage. |
 | Trading, gifting or dismantling | No imported rights | A port accepts ore within a shared route allowance. Check by-products and withdrawals as well as arrivals. |
@@ -34,6 +35,8 @@ Apply a destination's allowlist to **category and permitted action**. Classify f
 4. Test cancellation, replay, policy change, host loss and recovery from an old save. A rejected item must remain recoverable. Ending local permission may withdraw local use but cannot erase title or create a replacement asset.
 
 ## Current evidence and limits
+
+Run `node scripts/neighbourhood.mjs` for the [three-house demonstration](neighbourhood.md). A cloak created in one home stays there, two other homes interpret it differently and the street ignores it. An existing journal settles signed gifts separately from the two simulation nodes.
 
 Run `node --test test/realm-entry.test.mjs` from the repository root. The [experiment](../experiments/realm-entry.mjs) uses one existing v2 journal as the trusted source. A plain destination and a fantasy realm produce different local appearances for the same visitor. A third destination tests a two-unit limit on a batch of orders against three legitimately mined units. The number is illustrative.
 
